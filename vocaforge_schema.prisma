@@ -1,0 +1,759 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// -----------------------------------------------------------------------------
+// ENUMS
+// -----------------------------------------------------------------------------
+
+enum UserRole {
+  LEARNER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum CefrLevel {
+  A1
+  A2
+  B1
+  B2
+  C1
+  C2
+}
+
+enum VocabularySource {
+  SYSTEM
+  USER
+}
+
+enum PartOfSpeech {
+  NOUN
+  VERB
+  ADJECTIVE
+  ADVERB
+  PRONOUN
+  PREPOSITION
+  CONJUNCTION
+  DETERMINER
+  INTERJECTION
+  PHRASE
+  OTHER
+}
+
+enum VocabularyRelationType {
+  SYNONYM
+  ANTONYM
+  WORD_FAMILY
+  RELATED
+}
+
+enum LearningStatus {
+  NEW
+  LEARNING
+  REVIEWING
+  MASTERED
+}
+
+enum SessionType {
+  LEARN
+  REVIEW
+  FLASHCARD
+  QUIZ
+}
+
+enum SessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+enum SessionSource {
+  TODAY
+  TOPIC
+  DECK
+  MANUAL
+}
+
+enum ReviewRating {
+  AGAIN
+  HARD
+  GOOD
+  EASY
+}
+
+enum QuizType {
+  PRACTICE
+  TOPIC
+  DECK
+  REVIEW
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  ENGLISH_TO_VIETNAMESE
+  VIETNAMESE_TO_ENGLISH
+  FILL_BLANK
+  LISTENING
+  CONTEXT
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+enum XpSourceType {
+  LEARN_VOCAB
+  REVIEW_CORRECT
+  MASTER_VOCAB
+  DAILY_GOAL
+  QUIZ_COMPLETE
+  QUIZ_PERFECT
+  STREAK_BONUS
+  ACHIEVEMENT
+  ADMIN_ADJUSTMENT
+}
+
+enum AchievementConditionType {
+  WORDS_LEARNED
+  WORDS_MASTERED
+  STREAK_DAYS
+  QUIZ_ACCURACY
+  TOTAL_XP
+}
+
+enum NotificationType {
+  REVIEW_DUE
+  DAILY_REMINDER
+  STREAK_WARNING
+  ACHIEVEMENT_UNLOCKED
+  SYSTEM_ANNOUNCEMENT
+}
+
+enum ThemeMode {
+  SYSTEM
+  LIGHT
+  DARK
+}
+
+enum WritingEvaluationStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+// -----------------------------------------------------------------------------
+// 1. IDENTITY / AUTHENTICATION (Better Auth core + VocaForge user fields)
+// -----------------------------------------------------------------------------
+
+model User {
+  id                    String     @id @default(uuid()) @db.Uuid
+  name                  String     @map("display_name") @db.VarChar(100)
+  email                 String     @unique(map: "uq_users_email") @db.VarChar(320)
+  emailVerified         Boolean    @default(false) @map("email_verified")
+  image                 String?    @map("avatar_url")
+  role                  UserRole   @default(LEARNER)
+  status                UserStatus @default(ACTIVE)
+  onboardingCompletedAt DateTime?  @map("onboarding_completed_at") @db.Timestamptz(6)
+  leaderboardVisible    Boolean    @default(true) @map("leaderboard_visible")
+  lastLoginAt           DateTime?  @map("last_login_at") @db.Timestamptz(6)
+  createdAt             DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  sessions              Session[]
+  accounts              Account[]
+  learningPreference    UserLearningPreference?
+  interestedTopics      UserInterestedTopic[]
+  placementTests        PlacementTestAttempt[]
+  ownedVocabularies     Vocabulary[]             @relation("VocabularyOwner")
+  createdVocabularies   Vocabulary[]             @relation("VocabularyCreator")
+  createdTopics         Topic[]                  @relation("TopicCreator")
+  userVocabularies      UserVocabulary[]
+  decks                 Deck[]
+  learningSessions      LearningSession[]
+  reviewLogs            ReviewLog[]
+  quizAttempts          QuizAttempt[]
+  writingAttempts       WritingAttempt[]
+  xpTransactions        XpTransaction[]
+  userAchievements      UserAchievement[]
+  dailyStats            UserDailyStat[]
+  notifications         Notification[]
+  adminAuditLogs        AdminAuditLog[]           @relation("AuditAdmin")
+
+  @@index([role, status], map: "idx_users_role_status")
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  token     String   @unique(map: "uq_sessions_token")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_sessions_user")
+  @@index([expiresAt], map: "idx_sessions_expires")
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id @default(uuid()) @db.Uuid
+  userId                String    @map("user_id") @db.Uuid
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(6)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(6)
+  scope                 String?
+  idToken               String?   @map("id_token")
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId], map: "uq_accounts_provider_account")
+  @@index([userId], map: "idx_accounts_user")
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(uuid()) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([identifier], map: "idx_verifications_identifier")
+  @@index([expiresAt], map: "idx_verifications_expires")
+  @@map("verifications")
+}
+
+// -----------------------------------------------------------------------------
+// 2. VOCABULARY CONTENT
+// -----------------------------------------------------------------------------
+
+model Topic {
+  id              String   @id @default(uuid()) @db.Uuid
+  name            String   @unique(map: "uq_topics_name") @db.VarChar(100)
+  slug            String   @unique(map: "uq_topics_slug") @db.VarChar(120)
+  description     String?
+  imageUrl        String?  @map("image_url")
+  isActive        Boolean  @default(true) @map("is_active")
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  createdBy        User?                   @relation("TopicCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  vocabularyTopics VocabularyTopic[]
+  interestedUsers  UserInterestedTopic[]
+  learningSessions LearningSession[]
+  quizAttempts     QuizAttempt[]
+
+  @@map("topics")
+}
+
+model Vocabulary {
+  id              String           @id @default(uuid()) @db.Uuid
+  word            String           @db.VarChar(160)
+  ipa             String?          @db.VarChar(160)
+  partOfSpeech    PartOfSpeech     @map("part_of_speech")
+  cefrLevel       CefrLevel?       @map("cefr_level")
+  audioUrl        String?          @map("audio_url")
+  source          VocabularySource @default(SYSTEM)
+  ownerUserId     String?          @map("owner_user_id") @db.Uuid
+  createdByUserId String?          @map("created_by_user_id") @db.Uuid
+  isActive        Boolean          @default(true) @map("is_active")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner             User?                  @relation("VocabularyOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  createdBy         User?                  @relation("VocabularyCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  senses            VocabularySense[]
+  examples          VocabularyExample[]
+  collocations      VocabularyCollocation[]
+  sourceRelations   VocabularyRelation[]   @relation("VocabularyRelationSource")
+  relatedRelations  VocabularyRelation[]   @relation("VocabularyRelationTarget")
+  vocabularyTopics  VocabularyTopic[]
+  userVocabularies  UserVocabulary[]
+  deckVocabularies  DeckVocabulary[]
+  sessionItems      LearningSessionItem[]
+  reviewLogs        ReviewLog[]
+  quizAttemptItems  QuizAttemptItem[]
+  writingAttempts   WritingAttempt[]
+
+  @@index([word], map: "idx_vocabularies_word")
+  @@index([cefrLevel, isActive], map: "idx_vocabularies_cefr_active")
+  @@index([partOfSpeech, isActive], map: "idx_vocabularies_pos_active")
+  @@map("vocabularies")
+}
+
+model VocabularySense {
+  id           String   @id @default(uuid()) @db.Uuid
+  vocabularyId String   @map("vocabulary_id") @db.Uuid
+  definitionEn String   @map("definition_en")
+  meaningVi    String   @map("meaning_vi")
+  senseOrder   Int      @default(1) @map("sense_order") @db.SmallInt
+  isPrimary    Boolean  @default(false) @map("is_primary")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  vocabulary Vocabulary          @relation(fields: [vocabularyId], references: [id], onDelete: Cascade)
+  examples   VocabularyExample[]
+
+  @@unique([vocabularyId, senseOrder], map: "uq_vocabulary_sense_order")
+  @@unique([id, vocabularyId], map: "uq_vocabulary_sense_identity")
+  @@map("vocabulary_senses")
+}
+
+model VocabularyExample {
+  id            String   @id @default(uuid()) @db.Uuid
+  vocabularyId  String   @map("vocabulary_id") @db.Uuid
+  senseId       String?  @map("sense_id") @db.Uuid
+  sentenceEn    String   @map("sentence_en")
+  translationVi String?  @map("translation_vi")
+  source        String?
+  isAiGenerated Boolean  @default(false) @map("is_ai_generated")
+  displayOrder  Int      @default(1) @map("display_order") @db.SmallInt
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  vocabulary Vocabulary       @relation(fields: [vocabularyId], references: [id], onDelete: Cascade)
+  sense      VocabularySense? @relation(fields: [senseId, vocabularyId], references: [id, vocabularyId], onDelete: Cascade)
+
+  @@index([vocabularyId, displayOrder], map: "idx_vocabulary_examples_vocab")
+  @@map("vocabulary_examples")
+}
+
+model VocabularyCollocation {
+  id              String   @id @default(uuid()) @db.Uuid
+  vocabularyId    String   @map("vocabulary_id") @db.Uuid
+  phrase          String   @db.VarChar(255)
+  meaningVi       String?  @map("meaning_vi")
+  exampleSentence String?  @map("example_sentence")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  vocabulary Vocabulary @relation(fields: [vocabularyId], references: [id], onDelete: Cascade)
+
+  @@unique([vocabularyId, phrase], map: "uq_vocabulary_collocation")
+  @@map("vocabulary_collocations")
+}
+
+model VocabularyRelation {
+  id                  String                   @id @default(uuid()) @db.Uuid
+  vocabularyId        String                   @map("vocabulary_id") @db.Uuid
+  relatedVocabularyId String                   @map("related_vocabulary_id") @db.Uuid
+  relationType        VocabularyRelationType   @map("relation_type")
+  createdAt           DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  vocabulary        Vocabulary @relation("VocabularyRelationSource", fields: [vocabularyId], references: [id], onDelete: Cascade)
+  relatedVocabulary Vocabulary @relation("VocabularyRelationTarget", fields: [relatedVocabularyId], references: [id], onDelete: Cascade)
+
+  @@unique([vocabularyId, relatedVocabularyId, relationType], map: "uq_vocabulary_relation")
+  @@index([relatedVocabularyId, relationType], map: "idx_vocabulary_relations_related")
+  @@map("vocabulary_relations")
+}
+
+model VocabularyTopic {
+  vocabularyId String   @map("vocabulary_id") @db.Uuid
+  topicId      String   @map("topic_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  vocabulary Vocabulary @relation(fields: [vocabularyId], references: [id], onDelete: Cascade)
+  topic      Topic      @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([vocabularyId, topicId])
+  @@index([topicId, vocabularyId], map: "idx_vocabulary_topics_topic")
+  @@map("vocabulary_topics")
+}
+
+// -----------------------------------------------------------------------------
+// 3. LEARNER PROFILE / ONBOARDING
+// -----------------------------------------------------------------------------
+
+model UserLearningPreference {
+  userId             String     @id @map("user_id") @db.Uuid
+  currentCefrLevel   CefrLevel? @map("current_cefr_level")
+  targetCefrLevel    CefrLevel? @map("target_cefr_level")
+  ieltsTarget        Decimal?   @map("ielts_target") @db.Decimal(2, 1)
+  dailyVocabGoal     Int        @default(10) @map("daily_vocab_goal") @db.SmallInt
+  dailyStudyMinutes  Int        @default(20) @map("daily_study_minutes") @db.SmallInt
+  reminderEnabled    Boolean    @default(false) @map("reminder_enabled")
+  reminderTime       DateTime?  @map("reminder_time") @db.Time(6)
+  timezone           String     @default("Asia/Ho_Chi_Minh") @db.VarChar(64)
+  autoPlayAudio      Boolean    @default(true) @map("auto_play_audio")
+  soundEnabled       Boolean    @default(true) @map("sound_enabled")
+  theme              ThemeMode  @default(SYSTEM)
+  uiLanguage         String     @default("vi") @map("ui_language") @db.VarChar(10)
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_learning_preferences")
+}
+
+model UserInterestedTopic {
+  userId    String   @map("user_id") @db.Uuid
+  topicId   String   @map("topic_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([userId, topicId])
+  @@index([topicId, userId], map: "idx_user_interested_topics_topic")
+  @@map("user_interested_topics")
+}
+
+model PlacementTestAttempt {
+  id                 String        @id @default(uuid()) @db.Uuid
+  userId             String        @map("user_id") @db.Uuid
+  status             AttemptStatus @default(IN_PROGRESS)
+  totalQuestions     Int           @default(0) @map("total_questions") @db.SmallInt
+  correctAnswers     Int           @default(0) @map("correct_answers") @db.SmallInt
+  score              Decimal?      @db.Decimal(5, 2)
+  suggestedCefrLevel CefrLevel?    @map("suggested_cefr_level")
+  answers            Json          @default("[]")
+  startedAt          DateTime      @default(now()) @map("started_at") @db.Timestamptz(6)
+  completedAt        DateTime?     @map("completed_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt], map: "idx_placement_attempts_user_date")
+  @@map("placement_test_attempts")
+}
+
+// -----------------------------------------------------------------------------
+// 4. PERSONAL LEARNING STATE / SRS
+// -----------------------------------------------------------------------------
+
+model UserVocabulary {
+  userId             String         @map("user_id") @db.Uuid
+  vocabularyId       String         @map("vocabulary_id") @db.Uuid
+  status             LearningStatus @default(NEW)
+  isFavorite         Boolean        @default(false) @map("is_favorite")
+  personalNote       String?        @map("personal_note")
+  introducedAt       DateTime?      @map("introduced_at") @db.Timestamptz(6)
+  lastReviewedAt     DateTime?      @map("last_reviewed_at") @db.Timestamptz(6)
+  nextReviewAt       DateTime?      @map("next_review_at") @db.Timestamptz(6)
+  reviewCount        Int            @default(0) @map("review_count")
+  correctCount       Int            @default(0) @map("correct_count")
+  incorrectCount     Int            @default(0) @map("incorrect_count")
+  consecutiveCorrect Int            @default(0) @map("consecutive_correct")
+  intervalDays       Int            @default(0) @map("interval_days")
+  easeFactor         Decimal        @default(2.50) @map("ease_factor") @db.Decimal(4, 2)
+  lapseCount         Int            @default(0) @map("lapse_count")
+  masteredAt         DateTime?      @map("mastered_at") @db.Timestamptz(6)
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vocabulary Vocabulary @relation(fields: [vocabularyId], references: [id], onDelete: Cascade)
+
+  @@id([userId, vocabularyId])
+  @@index([userId, status], map: "idx_user_vocabularies_status")
+  @@index([userId, nextReviewAt], map: "idx_user_vocabularies_due")
+  @@index([userId, isFavorite], map: "idx_user_vocabularies_favorite")
+  @@map("user_vocabularies")
+}
+
+model Deck {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  name        String   @db.VarChar(120)
+  description String?
+  isArchived  Boolean  @default(false) @map("is_archived")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deckVocabularies  DeckVocabulary[]
+  learningSessions  LearningSession[]
+  quizAttempts      QuizAttempt[]
+
+  @@unique([userId, name], map: "uq_user_deck_name")
+  @@index([userId, isArchived], map: "idx_decks_user_active")
+  @@map("decks")
+}
+
+model DeckVocabulary {
+  deckId       String   @map("deck_id") @db.Uuid
+  vocabularyId String   @map("vocabulary_id") @db.Uuid
+  addedAt      DateTime @default(now()) @map("added_at") @db.Timestamptz(6)
+
+  deck       Deck       @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  vocabulary Vocabulary @relation(fields: [vocabularyId], references: [id], onDelete: Cascade)
+
+  @@id([deckId, vocabularyId])
+  @@index([vocabularyId, deckId], map: "idx_deck_vocabularies_vocab")
+  @@map("deck_vocabularies")
+}
+
+model LearningSession {
+  id              String        @id @default(uuid()) @db.Uuid
+  userId          String        @map("user_id") @db.Uuid
+  sessionType     SessionType   @map("session_type")
+  status          SessionStatus @default(IN_PROGRESS)
+  source          SessionSource @default(TODAY)
+  topicId         String?       @map("topic_id") @db.Uuid
+  deckId          String?       @map("deck_id") @db.Uuid
+  startedAt       DateTime      @default(now()) @map("started_at") @db.Timestamptz(6)
+  completedAt     DateTime?     @map("completed_at") @db.Timestamptz(6)
+  totalItems      Int           @default(0) @map("total_items") @db.SmallInt
+  completedItems  Int           @default(0) @map("completed_items") @db.SmallInt
+  correctItems    Int           @default(0) @map("correct_items") @db.SmallInt
+  durationSeconds Int           @default(0) @map("duration_seconds")
+
+  user       User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic      Topic?                @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  deck       Deck?                 @relation(fields: [deckId], references: [id], onDelete: SetNull)
+  items      LearningSessionItem[]
+  reviewLogs ReviewLog[]
+
+  @@index([userId, startedAt], map: "idx_learning_sessions_user_date")
+  @@index([userId, status], map: "idx_learning_sessions_user_status")
+  @@map("learning_sessions")
+}
+
+model LearningSessionItem {
+  id           String        @id @default(uuid()) @db.Uuid
+  sessionId    String        @map("session_id") @db.Uuid
+  vocabularyId String        @map("vocabulary_id") @db.Uuid
+  itemOrder    Int           @map("item_order") @db.SmallInt
+  completedAt  DateTime?     @map("completed_at") @db.Timestamptz(6)
+  wasCorrect   Boolean?      @map("was_correct")
+  reviewRating ReviewRating? @map("review_rating")
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  session    LearningSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  vocabulary Vocabulary      @relation(fields: [vocabularyId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, itemOrder], map: "uq_session_item_order")
+  @@unique([sessionId, vocabularyId], map: "uq_session_vocabulary")
+  @@map("learning_session_items")
+}
+
+model ReviewLog {
+  id                   String         @id @default(uuid()) @db.Uuid
+  userId               String         @map("user_id") @db.Uuid
+  vocabularyId         String         @map("vocabulary_id") @db.Uuid
+  sessionId            String?        @map("session_id") @db.Uuid
+  rating               ReviewRating
+  previousStatus       LearningStatus @map("previous_status")
+  newStatus            LearningStatus @map("new_status")
+  previousIntervalDays Int            @map("previous_interval_days")
+  newIntervalDays      Int            @map("new_interval_days")
+  previousEaseFactor   Decimal        @map("previous_ease_factor") @db.Decimal(4, 2)
+  newEaseFactor        Decimal        @map("new_ease_factor") @db.Decimal(4, 2)
+  previousNextReviewAt DateTime?      @map("previous_next_review_at") @db.Timestamptz(6)
+  newNextReviewAt      DateTime?      @map("new_next_review_at") @db.Timestamptz(6)
+  reviewedAt           DateTime       @default(now()) @map("reviewed_at") @db.Timestamptz(6)
+
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vocabulary Vocabulary       @relation(fields: [vocabularyId], references: [id], onDelete: Cascade)
+  session    LearningSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, reviewedAt], map: "idx_review_logs_user_date")
+  @@index([userId, vocabularyId, reviewedAt], map: "idx_review_logs_user_vocab_date")
+  @@map("review_logs")
+}
+
+// -----------------------------------------------------------------------------
+// 5. QUIZ / WRITING PRACTICE
+// -----------------------------------------------------------------------------
+
+model QuizAttempt {
+  id             String        @id @default(uuid()) @db.Uuid
+  userId         String        @map("user_id") @db.Uuid
+  quizType       QuizType      @default(PRACTICE) @map("quiz_type")
+  status         AttemptStatus @default(IN_PROGRESS)
+  topicId        String?       @map("topic_id") @db.Uuid
+  deckId         String?       @map("deck_id") @db.Uuid
+  startedAt      DateTime      @default(now()) @map("started_at") @db.Timestamptz(6)
+  completedAt    DateTime?     @map("completed_at") @db.Timestamptz(6)
+  totalQuestions Int           @default(0) @map("total_questions") @db.SmallInt
+  correctAnswers Int           @default(0) @map("correct_answers") @db.SmallInt
+  score          Decimal?      @db.Decimal(5, 2)
+
+  user  User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic Topic?            @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  deck  Deck?             @relation(fields: [deckId], references: [id], onDelete: SetNull)
+  items QuizAttemptItem[]
+
+  @@index([userId, startedAt], map: "idx_quiz_attempts_user_date")
+  @@map("quiz_attempts")
+}
+
+model QuizAttemptItem {
+  id            String       @id @default(uuid()) @db.Uuid
+  quizAttemptId String       @map("quiz_attempt_id") @db.Uuid
+  vocabularyId  String?      @map("vocabulary_id") @db.Uuid
+  questionType  QuestionType @map("question_type")
+  question      String
+  options       Json?
+  userAnswer    String?      @map("user_answer")
+  correctAnswer String       @map("correct_answer")
+  explanation   String?
+  isCorrect     Boolean?     @map("is_correct")
+  itemOrder     Int          @map("item_order") @db.SmallInt
+  answeredAt    DateTime?    @map("answered_at") @db.Timestamptz(6)
+
+  quizAttempt QuizAttempt @relation(fields: [quizAttemptId], references: [id], onDelete: Cascade)
+  vocabulary  Vocabulary? @relation(fields: [vocabularyId], references: [id], onDelete: SetNull)
+
+  @@unique([quizAttemptId, itemOrder], map: "uq_quiz_item_order")
+  @@index([vocabularyId, isCorrect], map: "idx_quiz_attempt_items_vocab")
+  @@map("quiz_attempt_items")
+}
+
+model WritingAttempt {
+  id               String                  @id @default(uuid()) @db.Uuid
+  userId           String                  @map("user_id") @db.Uuid
+  vocabularyId     String                  @map("vocabulary_id") @db.Uuid
+  sentence         String
+  evaluationStatus WritingEvaluationStatus @default(PENDING) @map("evaluation_status")
+  grammarScore     Int?                    @map("grammar_score") @db.SmallInt
+  wordUsageScore   Int?                    @map("word_usage_score") @db.SmallInt
+  naturalnessScore Int?                    @map("naturalness_score") @db.SmallInt
+  contextScore     Int?                    @map("context_score") @db.SmallInt
+  feedback         Json?
+  correctedSentence String?                @map("corrected_sentence")
+  isSaved          Boolean                 @default(false) @map("is_saved")
+  createdAt        DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  evaluatedAt      DateTime?               @map("evaluated_at") @db.Timestamptz(6)
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vocabulary Vocabulary @relation(fields: [vocabularyId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt], map: "idx_writing_attempts_user_date")
+  @@index([userId, vocabularyId], map: "idx_writing_attempts_user_vocab")
+  @@map("writing_attempts")
+}
+
+// -----------------------------------------------------------------------------
+// 6. GAMIFICATION / LEADERBOARD
+// -----------------------------------------------------------------------------
+
+model XpTransaction {
+  id              String       @id @default(uuid()) @db.Uuid
+  userId          String       @map("user_id") @db.Uuid
+  amount          Int
+  sourceType      XpSourceType @map("source_type")
+  sourceReference String?      @map("source_reference") @db.Uuid
+  eventKey        String       @unique(map: "uq_xp_event_key") @map("event_key") @db.VarChar(255)
+  description     String?
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt], map: "idx_xp_transactions_user_date")
+  @@index([createdAt], map: "idx_xp_transactions_date")
+  @@map("xp_transactions")
+}
+
+model Achievement {
+  id             String                       @id @default(uuid()) @db.Uuid
+  code           String                       @unique(map: "uq_achievements_code") @db.VarChar(80)
+  name           String                       @db.VarChar(120)
+  description    String
+  iconUrl        String?                      @map("icon_url")
+  conditionType  AchievementConditionType     @map("condition_type")
+  conditionValue Decimal                      @map("condition_value") @db.Decimal(12, 2)
+  xpReward       Int                          @default(0) @map("xp_reward")
+  isActive       Boolean                      @default(true) @map("is_active")
+  createdAt      DateTime                     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime                     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  userAchievements UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  userId        String   @map("user_id") @db.Uuid
+  achievementId String   @map("achievement_id") @db.Uuid
+  unlockedAt    DateTime @default(now()) @map("unlocked_at") @db.Timestamptz(6)
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@id([userId, achievementId])
+  @@index([userId, unlockedAt], map: "idx_user_achievements_date")
+  @@map("user_achievements")
+}
+
+model UserDailyStat {
+  userId             String   @map("user_id") @db.Uuid
+  activityDate       DateTime @map("activity_date") @db.Date
+  wordsLearned       Int      @default(0) @map("words_learned")
+  wordsMastered      Int      @default(0) @map("words_mastered")
+  reviewsCompleted   Int      @default(0) @map("reviews_completed")
+  correctReviews     Int      @default(0) @map("correct_reviews")
+  quizzesCompleted   Int      @default(0) @map("quizzes_completed")
+  studySeconds       Int      @default(0) @map("study_seconds")
+  xpEarned           Int      @default(0) @map("xp_earned")
+  dailyGoalCompleted Boolean  @default(false) @map("daily_goal_completed")
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, activityDate])
+  @@index([activityDate, userId], map: "idx_user_daily_stats_date")
+  @@map("user_daily_stats")
+}
+
+// -----------------------------------------------------------------------------
+// 7. NOTIFICATIONS / ADMIN AUDIT
+// -----------------------------------------------------------------------------
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  type      NotificationType
+  title     String           @db.VarChar(160)
+  message   String
+  actionUrl String?          @map("action_url")
+  readAt    DateTime?        @map("read_at") @db.Timestamptz(6)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt], map: "idx_notifications_user_read")
+  @@map("notifications")
+}
+
+model AdminAuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  adminId    String?  @map("admin_id") @db.Uuid
+  action     String   @db.VarChar(80)
+  entityType String   @map("entity_type") @db.VarChar(80)
+  entityId   String?  @map("entity_id") @db.Uuid
+  oldData    Json?    @map("old_data")
+  newData    Json?    @map("new_data")
+  ipAddress  String?  @map("ip_address") @db.Inet
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  admin User? @relation("AuditAdmin", fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([adminId, createdAt], map: "idx_admin_audit_logs_admin_date")
+  @@index([entityType, entityId, createdAt], map: "idx_admin_audit_logs_entity")
+  @@map("admin_audit_logs")
+}
