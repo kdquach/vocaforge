@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { FormAlert, FormField, SubmitButton } from "@/components/auth/form-controls";
 import { authClient } from "@/lib/auth-client";
@@ -20,6 +20,7 @@ export function RegisterForm() {
   const [errors, setErrors] = useState<FieldErrors<RegisterField>>({});
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submissionStarted = useRef(false);
 
   function focusFirstInvalid(nextErrors: FieldErrors<RegisterField>) {
     const fieldIds: Record<RegisterField, string> = {
@@ -41,6 +42,10 @@ export function RegisterForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submissionStarted.current) {
+      return;
+    }
+
     setFormError("");
 
     const formData = new FormData(event.currentTarget);
@@ -58,6 +63,7 @@ export function RegisterForm() {
       return;
     }
 
+    submissionStarted.current = true;
     setIsSubmitting(true);
 
     try {
@@ -78,6 +84,7 @@ export function RegisterForm() {
     } catch (error: unknown) {
       setFormError(getAuthErrorMessage(error, "register"));
     } finally {
+      submissionStarted.current = false;
       setIsSubmitting(false);
     }
   }

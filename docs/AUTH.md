@@ -10,7 +10,7 @@ Current verified foundation:
 - Email/password authentication is enabled.
 - Better Auth uses the Prisma adapter.
 - Authentication IDs use UUIDs.
-- The catch-all auth API route is served through `/api/auth/[...all]`.
+- The catch-all auth API route is served through `/api/auth/[...auth]`.
 - `GET /api/auth/get-session` has already been tested successfully.
 - An unauthenticated request returning `null` is expected and confirms that the auth API
   route is reachable.
@@ -20,7 +20,7 @@ Known important files to inspect before auth changes:
 - `src/lib/prisma.ts`
 - `src/lib/auth.ts`
 - `src/lib/auth-client.ts`
-- `src/app/api/auth/[...all]/route.ts`
+- `src/app/api/auth/[...auth]/route.ts`
 - `prisma/schema.prisma`
 
 Do not recreate this foundation before checking the existing implementation.
@@ -74,6 +74,11 @@ Backlog item G-05 extends that flow with required email verification:
 
 `Register -> Check email -> Verify email -> Login -> Protected Dashboard -> Logout`
 
+Backlog items G-08 and G-09 add password recovery through Better Auth's core email and
+password APIs:
+
+`Forgot password -> Check email -> Reset password -> Login`
+
 ### Implemented scope
 
 - Register page/form.
@@ -89,12 +94,13 @@ Backlog item G-05 extends that flow with required email verification:
 - One-time, expiring Better Auth verification records.
 - Accessible check-inbox, verifying, success, invalid, expired, and resend states.
 - Server-enforced denial of protected learner features until `emailVerified` is true.
+- Enumeration-resistant password-reset requests.
+- One-time, expiring password-reset links delivered through Resend.
+- Password reset with all existing sessions revoked after success.
 
 ### Not in the current milestone
 
 - Google OAuth.
-- Forgot password.
-- Reset password.
 - Logout all devices.
 - Account deletion.
 - Auth schema redesign.
@@ -129,6 +135,10 @@ product task.
 5. On success, route the authenticated user to the dashboard or intended protected
    destination.
 
+The intended destination is accepted only when it is a same-origin internal path. URLs
+with another origin, protocol-relative paths, backslashes, or control characters fall
+back to `/dashboard`.
+
 Do not build a custom password-query endpoint beside Better Auth.
 
 ### Session
@@ -161,6 +171,24 @@ Avoid client-only redirect flicker when the route can be handled server-side.
 3. Redirect to an appropriate public/login page.
 4. A subsequent direct request to the protected dashboard must no longer succeed with
    that logged-out session.
+
+### Forgot and reset password
+
+1. Guest submits an email address on `/forgot-password`.
+2. The client calls Better Auth's core `requestPasswordReset` API with a fixed internal
+   callback path, `/reset-password`.
+3. The public result is generic whether or not the address belongs to an account.
+4. For an active account, Better Auth creates a one-time verification record and the
+   application sends the generated reset link through Resend.
+5. Better Auth validates the token before redirecting to `/reset-password?token=...`.
+6. The reset form calls Better Auth's core `resetPassword` API. The token is consumed
+   atomically and cannot be reused.
+7. A successful reset revokes all of that user's existing sessions and returns the user
+   to the login flow.
+
+Reset links expire after one hour. Malformed, expired, or reused links show the same
+non-sensitive invalid-link state. Suspended or deactivated accounts do not receive a
+reset message, without disclosing their status publicly.
 
 ## 5. Validation and Error Handling
 
@@ -217,7 +245,23 @@ Resend delivers the message through its HTTPS API. Verification links are built 
 `BETTER_AUTH_URL`; production must use HTTPS. No development-only mail transport or fake
 production sender is configured.
 
-## 8. Google OAuth
+## 8. Password Recovery Configuration
+
+Password recovery uses the installed Better Auth `1.6.26` core email/password support:
+
+- `emailAndPassword.sendResetPassword` handles delivery with the existing Resend helper.
+- `emailAndPassword.resetPasswordTokenExpiresIn` is 3,600 seconds.
+- `emailAndPassword.revokeSessionsOnPasswordReset` is enabled.
+- Better Auth's `/request-password-reset` rate limit permits three requests per 60
+  seconds; the form also blocks rapid duplicate submissions for 60 seconds.
+- Better Auth stores reset records in the existing `Verification` model using its
+  `reset-password:` identifier convention. No parallel token table is used.
+
+The email link origin is validated against `BETTER_AUTH_URL`, and the application never
+accepts a user-supplied external reset callback. Delivery failures are not returned in a
+way that reveals whether an account exists.
+
+## 9. Google OAuth
 
 Google sign-in is Phase 2 in the Functional Specification and is intentionally deferred.
 
@@ -231,7 +275,7 @@ Do not:
 
 unless the task explicitly requests Google OAuth.
 
-## 9. Secrets and Environment
+## 10. Secrets and Environment
 
 - Never print or copy secret values from `.env*`.
 - Never commit auth secrets, database URLs, OAuth secrets, session tokens, or password
@@ -241,8 +285,10 @@ unless the task explicitly requests Google OAuth.
 - Use the environment conventions already present in the repository.
 - Email verification requires `RESEND_API_KEY` and `AUTH_EMAIL_FROM` in addition to
   `BETTER_AUTH_URL`. `AUTH_EMAIL_FROM` must use a sender/domain verified in Resend.
+- Password recovery reuses those same variables. `AUTH_EMAIL_REPLY_TO` is optional and,
+  when set, is applied to authentication emails.
 
-## 10. Database Safety
+## 11. Database Safety
 
 Auth work must not:
 
@@ -255,9 +301,9 @@ Auth work must not:
 
 The current auth milestone should work with the existing schema.
 
-## 11. Verification Checklist
+## 12. Verification Checklist
 
-For the first auth milestone, verify at minimum:
+For the current auth milestone, verify at minimum:
 
 - Register rejects invalid input appropriately.
 - A valid new user can register.
@@ -275,15 +321,18 @@ For the first auth milestone, verify at minimum:
 - Authenticated users are redirected away from login/register when appropriate.
 - Logout ends the current session.
 - Dashboard access fails again after logout.
+- Forgot-password rejects invalid input and returns generic copy for valid requests.
+- A valid reset link changes the password and revokes prior sessions.
+- Expired, malformed, and reused reset links fail safely.
+- Reset requests are rate-limited and guarded against accidental duplicate submission.
 - Relevant lint/type/build/tests pass, or remaining failures are explained.
 
-## 12. Later Authentication Roadmap
+## 13. Later Authentication Roadmap
 
 After the basic flow is stable, later tasks may add:
 
-1. Forgot/reset password.
-2. Change password if not already covered by the account area.
-3. Google OAuth.
-4. Advanced session/account controls when prioritized.
+1. Change password from an authenticated account area.
+2. Google OAuth.
+3. Advanced session/account controls when prioritized.
 
 Do not bundle these into the current milestone without instruction.

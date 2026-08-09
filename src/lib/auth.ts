@@ -4,10 +4,15 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { emailOTP } from "better-auth/plugins";
 
+import { AUTH_LIMITS } from "@/lib/auth-validation";
 import { prisma } from "@/lib/prisma";
-import { sendVerificationEmail } from "@/lib/verification-email";
+import {
+  sendPasswordResetEmail,
+  sendVerificationEmail,
+} from "@/lib/verification-email";
 
 const EMAIL_VERIFICATION_EXPIRES_IN_SECONDS = 60 * 60;
+const PASSWORD_RESET_EXPIRES_IN_SECONDS = 60 * 60;
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -23,6 +28,31 @@ export const auth = betterAuth({
     enabled: true,
     autoSignIn: false,
     requireEmailVerification: true,
+    minPasswordLength: AUTH_LIMITS.passwordMin,
+    maxPasswordLength: AUTH_LIMITS.passwordMax,
+    resetPasswordTokenExpiresIn: PASSWORD_RESET_EXPIRES_IN_SECONDS,
+    revokeSessionsOnPasswordReset: true,
+    async sendResetPassword({ user, url, token }) {
+      const account = await prisma.user.findUnique({
+        where: { id: user.id },
+        select: { status: true },
+      });
+
+      if (!account || account.status !== "ACTIVE") {
+        return;
+      }
+
+      try {
+        await sendPasswordResetEmail({
+          email: user.email,
+          resetUrl: url,
+          token,
+          expiresInSeconds: PASSWORD_RESET_EXPIRES_IN_SECONDS,
+        });
+      } catch {
+        console.error("Password reset email delivery failed.");
+      }
+    },
   },
 
   emailVerification: {

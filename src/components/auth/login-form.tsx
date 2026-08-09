@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { FormAlert, FormField, SubmitButton } from "@/components/auth/form-controls";
 import { authClient } from "@/lib/auth-client";
@@ -26,6 +27,7 @@ export function LoginForm({
   const [errors, setErrors] = useState<FieldErrors<LoginField>>({});
   const [formError, setFormError] = useState(initialMessage);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submissionStarted = useRef(false);
 
   function focusFirstInvalid(nextErrors: FieldErrors<LoginField>) {
     const firstInvalidField = (["email", "password"] as const).find(
@@ -39,6 +41,10 @@ export function LoginForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submissionStarted.current) {
+      return;
+    }
+
     setFormError("");
 
     const formData = new FormData(event.currentTarget);
@@ -54,6 +60,7 @@ export function LoginForm({
       return;
     }
 
+    submissionStarted.current = true;
     setIsSubmitting(true);
 
     try {
@@ -79,6 +86,7 @@ export function LoginForm({
     } catch (error: unknown) {
       setFormError(getAuthErrorMessage(error, "login"));
     } finally {
+      submissionStarted.current = false;
       setIsSubmitting(false);
     }
   }
@@ -118,6 +126,15 @@ export function LoginForm({
         disabled={isSubmitting}
         error={errors.password}
       />
+
+      <div className="flex justify-end">
+        <Link
+          href="/forgot-password"
+          className="inline-flex min-h-11 items-center rounded-[var(--radius-xs)] text-sm font-semibold text-primary underline-offset-4 hover:underline"
+        >
+          Forgot password?
+        </Link>
+      </div>
 
       <SubmitButton
         pending={isSubmitting}

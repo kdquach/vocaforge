@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { LogOutIcon } from "@/components/icons";
 import { authClient } from "@/lib/auth-client";
@@ -11,8 +11,14 @@ export function LogoutButton() {
   const router = useRouter();
   const [isPending, setIsPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const logoutStarted = useRef(false);
 
   async function handleLogout() {
+    if (logoutStarted.current) {
+      return;
+    }
+
+    logoutStarted.current = true;
     setIsPending(true);
     setErrorMessage("");
 
@@ -29,6 +35,7 @@ export function LogoutButton() {
     } catch (error: unknown) {
       setErrorMessage(getAuthErrorMessage(error, "logout"));
     } finally {
+      logoutStarted.current = false;
       setIsPending(false);
     }
   }

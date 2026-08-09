@@ -10,6 +10,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export type LoginField = "email" | "password";
 export type RegisterField = "name" | LoginField | "confirmPassword";
+export type ResetPasswordField = "password" | "confirmPassword";
 
 export type FieldErrors<Field extends string> = Partial<Record<Field, string>>;
 
@@ -89,6 +90,27 @@ export function validateRegistration(values: {
   return errors;
 }
 
+export function validatePasswordReset(values: {
+  password: string;
+  confirmPassword: string;
+}): FieldErrors<ResetPasswordField> {
+  const errors: FieldErrors<ResetPasswordField> = {};
+
+  if (values.password.length < AUTH_LIMITS.passwordMin) {
+    errors.password = `Use at least ${AUTH_LIMITS.passwordMin} characters for your password.`;
+  } else if (values.password.length > AUTH_LIMITS.passwordMax) {
+    errors.password = `Keep your password under ${AUTH_LIMITS.passwordMax} characters.`;
+  }
+
+  if (!values.confirmPassword) {
+    errors.confirmPassword = "Confirm your new password.";
+  } else if (values.password !== values.confirmPassword) {
+    errors.confirmPassword = "The passwords do not match.";
+  }
+
+  return errors;
+}
+
 export function hasFieldErrors<Field extends string>(
   errors: FieldErrors<Field>,
 ) {
@@ -139,4 +161,17 @@ export function getAuthErrorCode(error: unknown) {
     typeof error.code === "string"
     ? error.code
     : undefined;
+}
+
+export function getPasswordResetErrorMessage(error: unknown) {
+  switch (getAuthErrorCode(error)) {
+    case "INVALID_TOKEN":
+      return "This reset link is invalid, expired, or has already been used.";
+    case "PASSWORD_TOO_SHORT":
+      return `Your password must be at least ${AUTH_LIMITS.passwordMin} characters.`;
+    case "PASSWORD_TOO_LONG":
+      return `Your password must be no more than ${AUTH_LIMITS.passwordMax} characters.`;
+    default:
+      return "We could not reset your password. Request a new link and try again.";
+  }
 }

@@ -3,25 +3,32 @@ import { redirect } from "next/navigation";
 
 import { AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/login-form";
+import { getSafeInternalPath } from "@/lib/auth-navigation";
 import { getSessionUser } from "@/lib/server-auth";
 
 type LoginPageProps = {
   searchParams: Promise<{
     error?: string | string[];
+    next?: string | string[];
   }>;
 };
+
+function firstString(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const [{ session, user }, params] = await Promise.all([
     getSessionUser(),
     searchParams,
   ]);
+  const redirectTo = getSafeInternalPath(firstString(params.next));
 
   if (session && user?.status === "ACTIVE") {
-    redirect(user.emailVerified ? "/dashboard" : "/verify-email");
+    redirect(user.emailVerified ? redirectTo : "/verify-email");
   }
 
-  const error = Array.isArray(params.error) ? params.error[0] : params.error;
+  const error = firstString(params.error);
   const initialMessage =
     error === "account-unavailable"
       ? "This account is not currently available. Contact support if you think this is a mistake."
@@ -44,7 +51,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </>
       }
     >
-      <LoginForm redirectTo="/dashboard" initialMessage={initialMessage} />
+      <LoginForm redirectTo={redirectTo} initialMessage={initialMessage} />
     </AuthShell>
   );
 }
