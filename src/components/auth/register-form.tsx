@@ -21,6 +21,24 @@ export function RegisterForm() {
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  function focusFirstInvalid(nextErrors: FieldErrors<RegisterField>) {
+    const fieldIds: Record<RegisterField, string> = {
+      name: "name",
+      email: "email",
+      password: "password",
+      confirmPassword: "confirm-password",
+    };
+    const firstInvalidField = (
+      ["name", "email", "password", "confirmPassword"] as const
+    ).find((field) => nextErrors[field]);
+
+    if (firstInvalidField) {
+      requestAnimationFrame(() =>
+        document.getElementById(fieldIds[firstInvalidField])?.focus(),
+      );
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError("");
@@ -36,6 +54,7 @@ export function RegisterForm() {
 
     setErrors(nextErrors);
     if (hasFieldErrors(nextErrors)) {
+      focusFirstInvalid(nextErrors);
       return;
     }
 
@@ -63,7 +82,12 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      aria-busy={isSubmitting}
+      className="space-y-5"
+    >
       <FormAlert message={formError} />
 
       <FormField

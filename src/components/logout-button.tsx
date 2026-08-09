@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { LogOutIcon } from "@/components/icons";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/auth-validation";
 
@@ -38,18 +39,25 @@ export function LogoutButton() {
         type="button"
         onClick={handleLogout}
         disabled={isPending}
-        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-100 disabled:cursor-not-allowed disabled:text-slate-400"
+        aria-busy={isPending}
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-md)] border border-border-strong bg-surface px-4 text-sm font-semibold text-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] hover:bg-surface-subtle disabled:border-border disabled:bg-surface-subtle disabled:text-foreground-disabled"
       >
         {isPending ? (
           <span
-            className="size-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700"
+            className="size-4 animate-spin rounded-full border-2 border-foreground-disabled/40 border-t-foreground-muted"
             aria-hidden="true"
           />
-        ) : null}
-        {isPending ? "Logging out..." : "Log out"}
+        ) : (
+          <LogOutIcon className="size-4" />
+        )}
+        <span>{isPending ? "Logging out..." : "Log out"}</span>
       </button>
       {errorMessage ? (
-        <p role="alert" className="max-w-56 text-right text-xs text-rose-600">
+        <p
+          role="alert"
+          aria-live="assertive"
+          className="max-w-64 text-right text-sm leading-5 text-error-foreground"
+        >
           {errorMessage}
         </p>
       ) : null}

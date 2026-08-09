@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { BrandMark } from "@/components/auth/auth-shell";
+import { BrandMark } from "@/components/brand-mark";
+import { BookOpenIcon, CheckIcon, ShieldCheckIcon } from "@/components/icons";
 import { LogoutButton } from "@/components/logout-button";
 import { getSessionUser } from "@/lib/server-auth";
 
@@ -18,83 +20,73 @@ export default async function DashboardPage() {
   const firstName = user.name.trim().split(/\s+/)[0] || "learner";
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
-      <header className="border-b border-slate-200/80 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4 sm:px-8">
-          <BrandMark />
+    <div className="min-h-dvh bg-background text-foreground">
+      <header className="border-b border-border bg-surface">
+        <div className="mx-auto flex max-w-7xl items-start justify-between gap-4 px-4 py-4 sm:items-center sm:px-6 lg:px-8">
+          <Link href="/dashboard" aria-label="VocaForge dashboard" className="rounded-[var(--radius-md)]">
+            <BrandMark />
+          </Link>
           <LogoutButton />
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-        <section className="relative overflow-hidden rounded-3xl bg-slate-950 px-6 py-9 text-white shadow-2xl shadow-slate-950/10 sm:px-10 sm:py-12">
-          <div
-            className="absolute inset-0 opacity-70"
-            aria-hidden="true"
-            style={{
-              backgroundImage:
-                "radial-gradient(circle at 84% 15%, rgba(16,185,129,.5), transparent 20rem), radial-gradient(circle at 10% 120%, rgba(14,165,233,.3), transparent 22rem)",
-            }}
-          />
-          <div className="relative max-w-2xl">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-emerald-300">
-              Your learning space
-            </p>
-            <h1 className="mt-3 text-3xl font-bold tracking-[-0.035em] sm:text-5xl">
-              Welcome, {firstName}.
-            </h1>
-            <p className="mt-4 max-w-xl leading-7 text-slate-300">
-              Your account and protected session are ready. Your personalized learning
-              plan will appear here as VocaForge grows.
-            </p>
+      <main id="main-content" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+        <section className="border-b border-border pb-8 sm:pb-10">
+          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <div className="min-w-0 max-w-3xl">
+              <p className="font-heading text-sm font-semibold text-primary">
+                Your learning workspace
+              </p>
+              <h1 className="mt-3 break-words text-3xl font-bold leading-10 tracking-[-0.03em] text-foreground sm:text-4xl sm:leading-[3rem]">
+                Welcome, {firstName}.
+              </h1>
+              <p className="mt-3 max-w-2xl text-lg leading-7 text-foreground-muted">
+                You are signed in to your protected VocaForge dashboard.
+              </p>
+            </div>
+            <div className="flex w-fit items-center gap-2 rounded-[var(--radius-sm)] border border-primary/30 bg-primary-soft px-3 py-2 text-sm font-semibold text-primary">
+              <ShieldCheckIcon className="size-5" />
+              Protected workspace
+            </div>
           </div>
         </section>
 
-        <section className="mt-8 grid gap-5 md:grid-cols-3" aria-label="Learning overview">
-          {[
-            {
-              label: "Daily goal",
-              value: "Ready to set",
-              detail: "Choose your pace during onboarding.",
-              accent: "bg-emerald-100 text-emerald-700",
-            },
-            {
-              label: "Words due",
-              value: "0 reviews",
-              detail: "Due vocabulary will show up here.",
-              accent: "bg-sky-100 text-sky-700",
-            },
-            {
-              label: "Current streak",
-              value: "Start today",
-              detail: "Consistency builds lasting recall.",
-              accent: "bg-amber-100 text-amber-700",
-            },
-          ].map((item, index) => (
-            <article
-              key={item.label}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-            >
-              <div className={`grid size-10 place-items-center rounded-xl ${item.accent}`}>
-                <span className="text-sm font-black">0{index + 1}</span>
+        <div className="mt-8 grid gap-6 lg:grid-cols-12">
+          <section className="rounded-[var(--radius-lg)] border border-border bg-surface p-6 sm:p-8 lg:col-span-8">
+            <div className="grid size-12 place-items-center rounded-[var(--radius-md)] bg-primary-soft text-primary">
+              <BookOpenIcon className="size-6" />
+            </div>
+            <h2 className="mt-6 text-2xl font-semibold leading-8 text-foreground">
+              Your learning space is ready
+            </h2>
+            <p className="mt-3 max-w-2xl leading-7 text-foreground-muted">
+              Vocabulary activity and review progress will appear here after you begin
+              studying. No learning data has been recorded yet.
+            </p>
+          </section>
+
+          <aside className="rounded-[var(--radius-lg)] border border-border bg-surface-subtle p-6 sm:p-8 lg:col-span-4" aria-labelledby="account-heading">
+            <h2 id="account-heading" className="text-xl font-semibold text-foreground">
+              Account
+            </h2>
+            <dl className="mt-6 space-y-5">
+              <div>
+                <dt className="text-sm font-semibold text-foreground-muted">Signed in as</dt>
+                <dd className="mt-1 break-all font-semibold text-foreground">{user.email}</dd>
               </div>
-              <p className="mt-5 text-sm font-medium text-slate-500">{item.label}</p>
-              <h2 className="mt-1 text-xl font-bold text-slate-900">{item.value}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-500">{item.detail}</p>
-            </article>
-          ))}
-        </section>
-
-        <section className="mt-8 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-sm font-medium text-slate-500">Signed in as</p>
-            <p className="mt-1 font-semibold text-slate-900">{user.email}</p>
-          </div>
-          <span className="w-fit rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700">
-            Session active
-          </span>
-        </section>
-      </div>
-    </main>
+              <div className="border-t border-border pt-5">
+                <dt className="sr-only">Session status</dt>
+                <dd className="flex items-center gap-2 text-sm font-semibold text-success-foreground">
+                  <span className="grid size-6 place-items-center rounded-[var(--radius-full)] bg-success-soft">
+                    <CheckIcon className="size-4" />
+                  </span>
+                  Session active
+                </dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </main>
+    </div>
   );
 }

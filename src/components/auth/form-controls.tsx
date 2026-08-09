@@ -2,7 +2,10 @@
 
 import type { InputHTMLAttributes } from "react";
 
-type FormFieldProps = InputHTMLAttributes<HTMLInputElement> & {
+import { AlertCircleIcon } from "@/components/icons";
+
+type FormFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
+  id: string;
   label: string;
   error?: string;
   hint?: string;
@@ -22,26 +25,30 @@ export function FormField({
 
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm font-semibold text-slate-800">
+      <label htmlFor={id} className="mb-2 block text-sm font-semibold text-foreground">
         {label}
       </label>
       <input
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy || undefined}
-        className={`h-12 w-full rounded-xl border bg-white px-4 text-[15px] text-slate-950 outline-none transition placeholder:text-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 ${
+        className={`h-12 w-full rounded-[var(--radius-md)] border bg-surface px-4 text-base text-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] placeholder:text-foreground-disabled hover:border-border-strong disabled:bg-surface-subtle disabled:text-foreground-disabled ${
           error
-            ? "border-rose-400 ring-4 ring-rose-100 focus:border-rose-500"
-            : "border-slate-200 shadow-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+            ? "border-error-strong focus-visible:border-error-strong"
+            : "border-border focus-visible:border-primary"
         } ${className ?? ""}`}
         {...props}
       />
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-sm text-rose-600">
-          {error}
+        <p
+          id={`${id}-error`}
+          className="mt-1.5 flex items-start gap-1.5 text-sm leading-5 text-error-foreground"
+        >
+          <AlertCircleIcon className="mt-0.5 size-4 shrink-0" />
+          <span>{error}</span>
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1.5 text-sm text-slate-500">
+        <p id={`${id}-hint`} className="mt-1.5 text-sm leading-5 text-foreground-muted">
           {hint}
         </p>
       ) : null}
@@ -62,15 +69,16 @@ export function SubmitButton({
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 text-[15px] font-semibold text-white shadow-lg shadow-slate-950/10 transition hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200 disabled:cursor-not-allowed disabled:bg-slate-400"
+      aria-busy={pending}
+      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-primary px-5 text-base font-semibold text-primary-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] hover:bg-primary-hover disabled:bg-surface-subtle disabled:text-foreground-disabled"
     >
       {pending ? (
         <span
-          className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+          className="size-4 animate-spin rounded-full border-2 border-primary-foreground/40 border-t-primary-foreground"
           aria-hidden="true"
         />
       ) : null}
-      {pending ? pendingLabel : idleLabel}
+      <span>{pending ? pendingLabel : idleLabel}</span>
     </button>
   );
 }
@@ -83,10 +91,11 @@ export function FormAlert({ message }: { message: string }) {
   return (
     <div
       role="alert"
-      aria-live="polite"
-      className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-700"
+      aria-live="assertive"
+      className="flex items-start gap-3 rounded-[var(--radius-md)] border border-error-strong/30 bg-error-soft px-4 py-3 text-sm leading-6 text-error-foreground"
     >
-      {message}
+      <AlertCircleIcon className="mt-0.5 size-5 shrink-0" />
+      <span>{message}</span>
     </div>
   );
 }

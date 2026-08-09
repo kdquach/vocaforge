@@ -22,7 +22,7 @@ export default async function RegisterPage() {
           Already have an account?{" "}
           <Link
             href="/login"
-            className="font-semibold text-emerald-700 underline-offset-4 hover:underline"
+            className="rounded-[var(--radius-xs)] font-semibold text-primary underline-offset-4 hover:underline"
           >
             Log in
           </Link>

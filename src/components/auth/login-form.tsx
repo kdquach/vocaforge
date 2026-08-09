@@ -26,6 +26,16 @@ export function LoginForm({
   const [formError, setFormError] = useState(initialMessage);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  function focusFirstInvalid(nextErrors: FieldErrors<LoginField>) {
+    const firstInvalidField = (["email", "password"] as const).find(
+      (field) => nextErrors[field],
+    );
+
+    if (firstInvalidField) {
+      requestAnimationFrame(() => document.getElementById(firstInvalidField)?.focus());
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError("");
@@ -39,6 +49,7 @@ export function LoginForm({
 
     setErrors(nextErrors);
     if (hasFieldErrors(nextErrors)) {
+      focusFirstInvalid(nextErrors);
       return;
     }
 
@@ -66,7 +77,12 @@ export function LoginForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      aria-busy={isSubmitting}
+      className="space-y-5"
+    >
       <FormAlert message={formError} />
 
       <FormField
