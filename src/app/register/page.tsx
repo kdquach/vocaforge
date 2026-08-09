@@ -1,41 +1,35 @@
-"use client";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 
-import { useState } from "react";
-import { authClient } from "@/lib/auth-client";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { RegisterForm } from "@/components/auth/register-form";
+import { getSessionUser } from "@/lib/server-auth";
 
-export default function RegisterPage() {
-  const [message, setMessage] = useState("");
+export default async function RegisterPage() {
+  const { session, user } = await getSessionUser();
 
-  const handleRegister = async () => {
-    setMessage("Creating account...");
-
-    const { data, error } = await authClient.signUp.email({
-      name: "Test User",
-      email: "test@vocaforge.com",
-      password: "12345678",
-    });
-
-    if (error) {
-      setMessage(`Error: ${error.message}`);
-      return;
-    }
-
-    console.log(data);
-    setMessage("Register successful!");
-  };
+  if (session && user?.status === "ACTIVE") {
+    redirect("/dashboard");
+  }
 
   return (
-    <main className="p-10">
-      <h1 className="text-2xl font-bold">VocaForge Register Test</h1>
-
-      <button
-        onClick={handleRegister}
-        className="mt-6 rounded bg-black px-4 py-2 text-white"
-      >
-        Create Test Account
-      </button>
-
-      <p className="mt-4">{message}</p>
-    </main>
+    <AuthShell
+      eyebrow="Start your journey"
+      title="Create your account"
+      description="Set up your learner profile and start building vocabulary that lasts."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link
+            href="/login"
+            className="font-semibold text-emerald-700 underline-offset-4 hover:underline"
+          >
+            Log in
+          </Link>
+        </>
+      }
+    >
+      <RegisterForm />
+    </AuthShell>
   );
 }

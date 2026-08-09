@@ -8,6 +8,11 @@ export const auth = betterAuth({
     provider: "postgresql",
   }),
 
+  trustedOrigins:
+    process.env.NODE_ENV === "development"
+      ? ["http://localhost:*", "http://127.0.0.1:*"]
+      : [],
+
   emailAndPassword: {
     enabled: true,
   },
