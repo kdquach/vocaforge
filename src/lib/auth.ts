@@ -1,7 +1,13 @@
+import { randomBytes } from "node:crypto";
+
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { emailOTP } from "better-auth/plugins";
 
 import { prisma } from "@/lib/prisma";
+import { sendVerificationEmail } from "@/lib/verification-email";
+
+const EMAIL_VERIFICATION_EXPIRES_IN_SECONDS = 60 * 60;
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -15,7 +21,53 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
+    autoSignIn: false,
+    requireEmailVerification: true,
   },
+
+  emailVerification: {
+    sendOnSignUp: true,
+    sendOnSignIn: false,
+    autoSignInAfterVerification: false,
+    expiresIn: EMAIL_VERIFICATION_EXPIRES_IN_SECONDS,
+  },
+
+  disabledPaths: [
+    "/email-otp/send-verification-otp",
+    "/email-otp/check-verification-otp",
+    "/sign-in/email-otp",
+    "/email-otp/request-password-reset",
+    "/forget-password/email-otp",
+    "/email-otp/reset-password",
+    "/email-otp/request-email-change",
+    "/email-otp/change-email",
+  ],
+
+  plugins: [
+    emailOTP({
+      async sendVerificationOTP({ email, otp, type }) {
+        if (type !== "email-verification") {
+          throw new Error("Unsupported email operation.");
+        }
+
+        await sendVerificationEmail({
+          email,
+          token: otp,
+          expiresInSeconds: EMAIL_VERIFICATION_EXPIRES_IN_SECONDS,
+        });
+      },
+      generateOTP: () => randomBytes(32).toString("base64url"),
+      expiresIn: EMAIL_VERIFICATION_EXPIRES_IN_SECONDS,
+      allowedAttempts: 3,
+      storeOTP: "hashed",
+      resendStrategy: "rotate",
+      overrideDefaultEmailVerification: true,
+      rateLimit: {
+        window: 60,
+        max: 3,
+      },
+    }),
+  ],
 
   advanced: {
     database: {

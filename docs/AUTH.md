@@ -66,13 +66,15 @@ when those features are scheduled. Do not add a parallel legacy token table.
 
 ## 3. Current Authentication Milestone
 
-The immediate implementation milestone is:
+The completed base milestone is:
 
 `Register -> Login -> Authenticated Session -> Protected Dashboard -> Logout`
 
-This is deliberately smaller than the complete authentication MVP.
+Backlog item G-05 extends that flow with required email verification:
 
-### In scope now
+`Register -> Check email -> Verify email -> Login -> Protected Dashboard -> Logout`
+
+### Implemented scope
 
 - Register page/form.
 - Login page/form.
@@ -83,11 +85,14 @@ This is deliberately smaller than the complete authentication MVP.
 - Logout current session.
 - Useful validation, loading, and error states.
 - Responsive styling consistent with the existing application.
+- Verification email delivery through Resend.
+- One-time, expiring Better Auth verification records.
+- Accessible check-inbox, verifying, success, invalid, expired, and resend states.
+- Server-enforced denial of protected learner features until `emailVerified` is true.
 
 ### Not in the current milestone
 
 - Google OAuth.
-- Email verification UX/workflow.
 - Forgot password.
 - Reset password.
 - Logout all devices.
@@ -108,9 +113,8 @@ task explicitly schedules them.
    authoritative.
 4. Duplicate/invalid email and invalid password/input errors are displayed without
    leaking sensitive internal details.
-5. Successful registration establishes or transitions into the session behavior
-   supported by the configured Better Auth flow.
-6. User is routed to the intended authenticated destination.
+5. Successful registration sends a verification email and does not create a session.
+6. User is routed to `/verify-email` to check their inbox or request a new link.
 
 Do not invent required profile fields that are not required by the auth API or current
 product task.
@@ -120,7 +124,9 @@ product task.
 1. Guest enters email and password.
 2. Use the existing Better Auth email/password sign-in API.
 3. Show a non-sensitive failure message for invalid credentials/auth failures.
-4. On success, route the authenticated user to the dashboard or intended protected
+4. An unverified account is routed to the verification flow and cannot create a normal
+   email/password session.
+5. On success, route the authenticated user to the dashboard or intended protected
    destination.
 
 Do not build a custom password-query endpoint beside Better Auth.
@@ -188,15 +194,28 @@ it only within the task's scope; do not redesign the auth schema to solve it.
 
 ## 7. Email Verification Requirement
 
-The Functional Specification marks Verify Email as MVP, and the Prisma `User` includes
-`emailVerified`.
+The Functional Specification marks Verify Email as MVP. G-05 implements it using the
+installed Better Auth `1.6.26` email OTP plugin in link mode:
 
-However, email verification is **not** part of the first Register/Login/Dashboard/Logout
-milestone. Do not block the current milestone by inventing a mail provider or verification
-workflow unless the task explicitly expands scope.
+- `overrideDefaultEmailVerification: true` stores hashed tokens in the existing Better
+  Auth `Verification` model instead of adding an auth token table.
+- Tokens are generated from 32 cryptographically random bytes, expire after one hour,
+  rotate on resend, and can be consumed only once.
+- Verification permits at most three failed token attempts.
+- Sending is limited to three requests per 60 seconds by Better Auth; the UI also blocks
+  rapid duplicate submission for 60 seconds.
+- The public resend response is deliberately generic so it does not reveal whether an
+  account exists.
+- Unused email OTP sign-in, password-reset, and email-change routes remain disabled.
 
-When email verification is later implemented, use Better Auth-supported mechanisms and
-the configured email service rather than the older `auth_tokens` reference design.
+Verification policy: learners must verify before protected learner features are
+available. Email/password sign-in requires verification, and `/dashboard` independently
+checks `emailVerified` on the server. This is authorization behavior, not merely a client
+redirect.
+
+Resend delivers the message through its HTTPS API. Verification links are built from
+`BETTER_AUTH_URL`; production must use HTTPS. No development-only mail transport or fake
+production sender is configured.
 
 ## 8. Google OAuth
 
@@ -220,6 +239,8 @@ unless the task explicitly requests Google OAuth.
 - `DATABASE_URL` is the pooled Neon runtime connection.
 - `DIRECT_URL` is for Prisma migration access.
 - Use the environment conventions already present in the repository.
+- Email verification requires `RESEND_API_KEY` and `AUTH_EMAIL_FROM` in addition to
+  `BETTER_AUTH_URL`. `AUTH_EMAIL_FROM` must use a sender/domain verified in Resend.
 
 ## 10. Database Safety
 
@@ -240,6 +261,11 @@ For the first auth milestone, verify at minimum:
 
 - Register rejects invalid input appropriately.
 - A valid new user can register.
+- Registration triggers delivery of a verification link without creating a session.
+- A valid, unused link sets `emailVerified` and permits login.
+- Expired, malformed, and reused links fail safely.
+- Resend rotates the token, suppresses rapid duplicates, and uses enumeration-resistant
+  response copy.
 - Password storage is handled by Better Auth rather than plaintext application logic.
 - Valid credentials can log in.
 - Invalid credentials fail safely.
@@ -255,10 +281,9 @@ For the first auth milestone, verify at minimum:
 
 After the basic flow is stable, later tasks may add:
 
-1. Email verification.
-2. Forgot/reset password.
-3. Change password if not already covered by the account area.
-4. Google OAuth.
-5. Advanced session/account controls when prioritized.
+1. Forgot/reset password.
+2. Change password if not already covered by the account area.
+3. Google OAuth.
+4. Advanced session/account controls when prioritized.
 
 Do not bundle these into the current milestone without instruction.

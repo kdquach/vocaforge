@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   ]);
 
   if (session && user?.status === "ACTIVE") {
-    redirect("/dashboard");
+    redirect(user.emailVerified ? "/dashboard" : "/verify-email");
   }
 
   const error = Array.isArray(params.error) ? params.error[0] : params.error;

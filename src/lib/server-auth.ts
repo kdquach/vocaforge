@@ -20,6 +20,7 @@ export async function getSessionUser() {
       id: true,
       name: true,
       email: true,
+      emailVerified: true,
       role: true,
       status: true,
     },

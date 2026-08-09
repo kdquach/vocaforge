@@ -72,7 +72,8 @@ export function RegisterForm() {
         return;
       }
 
-      router.replace("/dashboard");
+      const email = normalizeEmail(values.email);
+      router.replace(`/verify-email?email=${encodeURIComponent(email)}&sent=1`);
       router.refresh();
     } catch (error: unknown) {
       setFormError(getAuthErrorMessage(error, "register"));

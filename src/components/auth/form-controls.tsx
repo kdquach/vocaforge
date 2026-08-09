@@ -1,6 +1,6 @@
 "use client";
 
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 
 import { AlertCircleIcon } from "@/components/icons";
 
@@ -60,15 +60,19 @@ export function SubmitButton({
   pending,
   idleLabel,
   pendingLabel,
+  disabled = false,
+  icon,
 }: {
   pending: boolean;
   idleLabel: string;
   pendingLabel: string;
+  disabled?: boolean;
+  icon?: ReactNode;
 }) {
   return (
     <button
       type="submit"
-      disabled={pending}
+      disabled={pending || disabled}
       aria-busy={pending}
       className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-primary px-5 text-base font-semibold text-primary-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] hover:bg-primary-hover disabled:bg-surface-subtle disabled:text-foreground-disabled"
     >
@@ -77,6 +81,8 @@ export function SubmitButton({
           className="size-4 animate-spin rounded-full border-2 border-primary-foreground/40 border-t-primary-foreground"
           aria-hidden="true"
         />
+      ) : icon ? (
+        <span aria-hidden="true">{icon}</span>
       ) : null}
       <span>{pending ? pendingLabel : idleLabel}</span>
     </button>

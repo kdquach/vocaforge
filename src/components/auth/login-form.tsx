@@ -7,6 +7,7 @@ import { FormAlert, FormField, SubmitButton } from "@/components/auth/form-contr
 import { authClient } from "@/lib/auth-client";
 import {
   getAuthErrorMessage,
+  getAuthErrorCode,
   hasFieldErrors,
   normalizeEmail,
   validateLogin,
@@ -63,6 +64,12 @@ export function LoginForm({
       });
 
       if (error) {
+        if (getAuthErrorCode(error) === "EMAIL_NOT_VERIFIED") {
+          const email = normalizeEmail(values.email);
+          router.replace(`/verify-email?email=${encodeURIComponent(email)}`);
+          return;
+        }
+
         setFormError(getAuthErrorMessage(error, "login"));
         return;
       }

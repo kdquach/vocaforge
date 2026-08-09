@@ -9,7 +9,7 @@ export default async function RegisterPage() {
   const { session, user } = await getSessionUser();
 
   if (session && user?.status === "ACTIVE") {
-    redirect("/dashboard");
+    redirect(user.emailVerified ? "/dashboard" : "/verify-email");
   }
 
   return (

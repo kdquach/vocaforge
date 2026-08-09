@@ -17,7 +17,7 @@ export function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
 }
 
-function validateEmail(email: string) {
+export function validateEmailAddress(email: string) {
   const normalizedEmail = normalizeEmail(email);
 
   if (!normalizedEmail) {
@@ -39,7 +39,7 @@ export function validateLogin(values: {
   password: string;
 }): FieldErrors<LoginField> {
   const errors: FieldErrors<LoginField> = {};
-  const emailError = validateEmail(values.email);
+  const emailError = validateEmailAddress(values.email);
 
   if (emailError) {
     errors.email = emailError;
@@ -62,7 +62,7 @@ export function validateRegistration(values: {
 }): FieldErrors<RegisterField> {
   const errors: FieldErrors<RegisterField> = {};
   const name = values.name.trim();
-  const emailError = validateEmail(values.email);
+  const emailError = validateEmailAddress(values.email);
 
   if (name.length < AUTH_LIMITS.nameMin) {
     errors.name = `Use at least ${AUTH_LIMITS.nameMin} characters for your name.`;
@@ -130,4 +130,13 @@ export function getAuthErrorMessage(
 
       return "We could not log you out. Please try again.";
   }
+}
+
+export function getAuthErrorCode(error: unknown) {
+  return typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    typeof error.code === "string"
+    ? error.code
+    : undefined;
 }
