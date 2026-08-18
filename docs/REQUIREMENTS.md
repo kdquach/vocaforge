@@ -88,6 +88,11 @@ Core MVP behavior includes:
 - Change password.
 - Logout the current session.
 
+The Sprint 3 onboarding foundation implements the first three items on the protected
+`/onboarding` route. Incomplete learners are redirected there from `/dashboard`. The
+accepted daily vocabulary goals are `5`, `10`, `15`, and `20`; interested Topics must
+exist and be active. See `docs/ONBOARDING.md` for the persistence and redirect contract.
+
 Placement tests, IELTS target, daily study time, avatar upload, account deletion, and
 logout-all-devices are later-scope items according to their priorities.
 

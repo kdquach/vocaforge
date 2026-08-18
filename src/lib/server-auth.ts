@@ -23,6 +23,7 @@ export async function getSessionUser() {
       emailVerified: true,
       role: true,
       status: true,
+      onboardingCompletedAt: true,
     },
   });
 

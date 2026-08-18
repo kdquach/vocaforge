@@ -21,6 +21,10 @@ export default async function DashboardPage() {
     redirect("/verify-email");
   }
 
+  if (!user.onboardingCompletedAt) {
+    redirect("/onboarding");
+  }
+
   const firstName = user.name.trim().split(/\s+/)[0] || "learner";
 
   return (

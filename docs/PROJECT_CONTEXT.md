@@ -250,13 +250,11 @@ If a reference document conflicts with verified current implementation, do not s
 
 `Next.js -> Neon -> Prisma -> Initial Migration -> Prisma Client -> Better Auth API`
 
-### Current milestone
+### Completed authentication milestones
 
-`Register -> Login -> Session -> Protected Dashboard -> Logout`
-
-### Subsequent authentication work
-
-After the basic email/password flow is stable, implement additional authentication requirements in planned order, such as email verification, forgot/reset password, and Google OAuth, rather than bundling them into the current milestone without instruction.
+Email/password registration, email verification, login/session handling, password
+recovery, authenticated password change, protected Dashboard access, and logout are
+implemented. Google OAuth remains deferred.
 
 ### Product development direction
 
@@ -264,21 +262,16 @@ After authentication, continue toward the MVP learning loop:
 
 `Onboarding / Preferences -> Vocabulary Discovery -> My Vocabulary / Decks -> Learning / Flashcards -> SRS Reviews -> Quiz -> Today Dashboard / Progress -> Admin MVP`
 
+The initial onboarding foundation is implemented on `/onboarding`: current CEFR level,
+daily vocabulary goal, and active Topic interests are saved atomically before
+`onboardingCompletedAt` is set. Placement testing and later preference/profile features
+remain outside this milestone. See `docs/ONBOARDING.md`.
+
 Phase 2 and Advanced features should follow only after the core MVP is stable or when explicitly prioritized.
 
 ## 11. Current Task Boundary
 
-At the time this context file was prepared, the immediate implementation task is **not** to redesign the database or build the entire product.
-
-The next engineering task is the first complete authentication flow:
-
-- Register page
-- Login page
-- Session-aware behavior
-- Protected dashboard
-- Logout
-- Appropriate redirects
-- Form validation and useful loading/error states
-- Verification with existing lint/type/build/test commands
-
-Before implementing that milestone, inspect the current repository and reuse the existing Better Auth setup rather than recreating authentication infrastructure.
+The Sprint 3 onboarding foundation covers only current CEFR level, daily vocabulary
+goal, and interested Topics. It reuses the existing models and authentication/session
+guards. Placement testing, IELTS targets, study-time preferences, profile editing, and
+the vocabulary-learning/SRS flow remain separate future tasks.
