@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "topics:bootstrap": "node scripts/bootstrap-topics.mjs",
+    "test:topic-bootstrap": "node --test scripts/bootstrap-topics.test.mjs"
   },
   "dependencies": {
     "@better-auth/prisma-adapter": "^1.6.26",

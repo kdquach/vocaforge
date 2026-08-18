@@ -48,3 +48,28 @@ prefilled. They are marked complete only after confirming the final step.
 Only active Topics are shown. If none exist, the final step explains that setup cannot
 yet be completed and disables the completion action. This milestone does not create or
 seed fake production Topics.
+
+## Initial Topic catalog
+
+The Functional Specification identifies six initial public Topic groups: Education,
+Environment, Technology, Health, Work, and Society. Their stable slugs use the lowercase
+English names. No official descriptions or images are defined, so bootstrap data leaves
+those optional fields empty rather than inventing production copy.
+
+The repository provides an idempotent, non-destructive bootstrap command. It runs as a
+dry run by default:
+
+```text
+npm run topics:bootstrap
+```
+
+After reviewing the plan, an authorized operator may explicitly apply it:
+
+```text
+npm run topics:bootstrap -- --apply
+```
+
+The command creates only missing approved Topics. It never deletes, renames, edits, or
+reactivates existing Topics. A name/slug mismatch is reported as a conflict and stops
+the apply operation atomically. Production apply remains an explicit deployment
+operation and must not be run as part of a normal application build.

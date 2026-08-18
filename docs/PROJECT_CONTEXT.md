@@ -267,6 +267,11 @@ daily vocabulary goal, and active Topic interests are saved atomically before
 `onboardingCompletedAt` is set. Placement testing and later preference/profile features
 remain outside this milestone. See `docs/ONBOARDING.md`.
 
+The initial Topic catalog is defined by the Functional Specification as Education,
+Environment, Technology, Health, Work, and Society. A repository bootstrap command is
+available in dry-run and explicit apply modes; it is non-destructive and is not part of
+the production build.
+
 Phase 2 and Advanced features should follow only after the core MVP is stable or when explicitly prioritized.
 
 ## 11. Current Task Boundary
