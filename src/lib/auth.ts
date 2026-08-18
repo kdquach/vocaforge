@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
 
 import { AUTH_LIMITS } from "@/lib/auth-validation";
@@ -60,6 +61,30 @@ export const auth = betterAuth({
     sendOnSignIn: false,
     autoSignInAfterVerification: false,
     expiresIn: EMAIL_VERIFICATION_EXPIRES_IN_SECONDS,
+  },
+
+  hooks: {
+    before: createAuthMiddleware(async (context) => {
+      if (context.path !== "/change-password") {
+        return;
+      }
+
+      const body = context.body;
+      if (
+        body &&
+        typeof body === "object" &&
+        "currentPassword" in body &&
+        "newPassword" in body &&
+        typeof body.currentPassword === "string" &&
+        typeof body.newPassword === "string" &&
+        body.currentPassword === body.newPassword
+      ) {
+        throw new APIError("BAD_REQUEST", {
+          code: "PASSWORD_REUSE_NOT_ALLOWED",
+          message: "The new password must be different from the current password.",
+        });
+      }
+    }),
   },
 
   disabledPaths: [

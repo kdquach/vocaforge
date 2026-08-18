@@ -83,6 +83,26 @@ export function MailIcon(props: IconProps) {
   );
 }
 
+export function EyeIcon(props: IconProps) {
+  return (
+    <IconFrame {...props}>
+      <path d="M2.1 12a10.8 10.8 0 0 1 19.8 0 10.8 10.8 0 0 1-19.8 0" />
+      <circle cx="12" cy="12" r="3" />
+    </IconFrame>
+  );
+}
+
+export function EyeOffIcon(props: IconProps) {
+  return (
+    <IconFrame {...props}>
+      <path d="m3 3 18 18" />
+      <path d="M10.6 10.6A2 2 0 0 0 13.4 13.4" />
+      <path d="M9.9 4.2A10.7 10.7 0 0 1 12 4c4.6 0 8.4 3.1 9.9 8a11.8 11.8 0 0 1-2.1 3.7" />
+      <path d="M6.6 6.6A11.2 11.2 0 0 0 2.1 12c1.5 4.9 5.3 8 9.9 8 1.5 0 2.9-.3 4.1-.8" />
+    </IconFrame>
+  );
+}
+
 export function RefreshCwIcon(props: IconProps) {
   return (
     <IconFrame {...props}>

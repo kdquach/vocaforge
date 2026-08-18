@@ -11,6 +11,10 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export type LoginField = "email" | "password";
 export type RegisterField = "name" | LoginField | "confirmPassword";
 export type ResetPasswordField = "password" | "confirmPassword";
+export type ChangePasswordField =
+  | "currentPassword"
+  | "newPassword"
+  | "confirmPassword";
 
 export type FieldErrors<Field extends string> = Partial<Record<Field, string>>;
 
@@ -111,6 +115,39 @@ export function validatePasswordReset(values: {
   return errors;
 }
 
+export function validatePasswordChange(values: {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}): FieldErrors<ChangePasswordField> {
+  const errors: FieldErrors<ChangePasswordField> = {};
+
+  if (!values.currentPassword) {
+    errors.currentPassword = "Enter your current password.";
+  } else if (values.currentPassword.length > AUTH_LIMITS.passwordMax) {
+    errors.currentPassword = "That password is too long.";
+  }
+
+  if (values.newPassword.length < AUTH_LIMITS.passwordMin) {
+    errors.newPassword = `Use at least ${AUTH_LIMITS.passwordMin} characters for your new password.`;
+  } else if (values.newPassword.length > AUTH_LIMITS.passwordMax) {
+    errors.newPassword = `Keep your new password under ${AUTH_LIMITS.passwordMax} characters.`;
+  } else if (
+    values.currentPassword &&
+    values.newPassword === values.currentPassword
+  ) {
+    errors.newPassword = "Choose a new password that is different from your current password.";
+  }
+
+  if (!values.confirmPassword) {
+    errors.confirmPassword = "Confirm your new password.";
+  } else if (values.newPassword !== values.confirmPassword) {
+    errors.confirmPassword = "The passwords do not match.";
+  }
+
+  return errors;
+}
+
 export function hasFieldErrors<Field extends string>(
   errors: FieldErrors<Field>,
 ) {
@@ -173,5 +210,18 @@ export function getPasswordResetErrorMessage(error: unknown) {
       return `Your password must be no more than ${AUTH_LIMITS.passwordMax} characters.`;
     default:
       return "We could not reset your password. Request a new link and try again.";
+  }
+}
+
+export function getChangePasswordErrorMessage(error: unknown) {
+  switch (getAuthErrorCode(error)) {
+    case "CREDENTIAL_ACCOUNT_NOT_FOUND":
+      return "This account does not have an email and password credential to update.";
+    case "PASSWORD_TOO_SHORT":
+      return `Your new password must be at least ${AUTH_LIMITS.passwordMin} characters.`;
+    case "PASSWORD_TOO_LONG":
+      return `Your new password must be no more than ${AUTH_LIMITS.passwordMax} characters.`;
+    default:
+      return "We could not change your password. Check your connection and try again.";
   }
 }

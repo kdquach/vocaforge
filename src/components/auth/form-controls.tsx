@@ -1,14 +1,15 @@
 "use client";
 
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 
-import { AlertCircleIcon } from "@/components/icons";
+import { AlertCircleIcon, EyeIcon, EyeOffIcon } from "@/components/icons";
 
 type FormFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
   id: string;
   label: string;
   error?: string;
   hint?: string;
+  endAdornment?: ReactNode;
 };
 
 export function FormField({
@@ -17,6 +18,7 @@ export function FormField({
   hint,
   id,
   className,
+  endAdornment,
   ...props
 }: FormFieldProps) {
   const describedBy = [error ? `${id}-error` : undefined, hint ? `${id}-hint` : undefined]
@@ -28,17 +30,24 @@ export function FormField({
       <label htmlFor={id} className="mb-2 block text-sm font-semibold text-foreground">
         {label}
       </label>
-      <input
-        id={id}
-        aria-invalid={Boolean(error)}
-        aria-describedby={describedBy || undefined}
-        className={`h-12 w-full rounded-[var(--radius-md)] border bg-surface px-4 text-base text-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] placeholder:text-foreground-disabled hover:border-border-strong disabled:bg-surface-subtle disabled:text-foreground-disabled ${
-          error
-            ? "border-error-strong focus-visible:border-error-strong"
-            : "border-border focus-visible:border-primary"
-        } ${className ?? ""}`}
-        {...props}
-      />
+      <div className="relative">
+        <input
+          id={id}
+          aria-invalid={Boolean(error)}
+          aria-describedby={describedBy || undefined}
+          className={`h-12 w-full rounded-[var(--radius-md)] border bg-surface px-4 text-base text-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] placeholder:text-foreground-disabled hover:border-border-strong disabled:bg-surface-subtle disabled:text-foreground-disabled ${
+            error
+              ? "border-error-strong focus-visible:border-error-strong"
+              : "border-border focus-visible:border-primary"
+          } ${endAdornment ? "pr-14" : ""} ${className ?? ""}`}
+          {...props}
+        />
+        {endAdornment ? (
+          <div className="absolute inset-y-0 right-1 flex items-center">
+            {endAdornment}
+          </div>
+        ) : null}
+      </div>
       {error ? (
         <p
           id={`${id}-error`}
@@ -47,12 +56,47 @@ export function FormField({
           <AlertCircleIcon className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </p>
-      ) : hint ? (
+      ) : null}
+      {hint ? (
         <p id={`${id}-hint`} className="mt-1.5 text-sm leading-5 text-foreground-muted">
           {hint}
         </p>
       ) : null}
     </div>
+  );
+}
+
+export function PasswordField({
+  label,
+  disabled,
+  ...props
+}: Omit<FormFieldProps, "type" | "endAdornment">) {
+  const [isVisible, setIsVisible] = useState(false);
+  const actionLabel = `${isVisible ? "Hide" : "Show"} ${label.toLowerCase()}`;
+
+  return (
+    <FormField
+      {...props}
+      label={label}
+      type={isVisible ? "text" : "password"}
+      disabled={disabled}
+      endAdornment={
+        <button
+          type="button"
+          onClick={() => setIsVisible((current) => !current)}
+          disabled={disabled}
+          aria-label={actionLabel}
+          aria-pressed={isVisible}
+          className="grid size-11 place-items-center rounded-[var(--radius-sm)] text-foreground-muted transition-colors duration-[var(--motion-fast)] hover:bg-surface-subtle hover:text-foreground disabled:text-foreground-disabled"
+        >
+          {isVisible ? (
+            <EyeOffIcon className="size-5" />
+          ) : (
+            <EyeIcon className="size-5" />
+          )}
+        </button>
+      }
+    />
   );
 }
 

@@ -79,6 +79,10 @@ password APIs:
 
 `Forgot password -> Check email -> Reset password -> Login`
 
+Sprint 2 item L-11 adds authenticated password changes:
+
+`Authenticated user -> Security settings -> Change password -> Continue current session`
+
 ### Implemented scope
 
 - Register page/form.
@@ -97,6 +101,8 @@ password APIs:
 - Enumeration-resistant password-reset requests.
 - One-time, expiring password-reset links delivered through Resend.
 - Password reset with all existing sessions revoked after success.
+- Authenticated password changes that verify the current password.
+- Revocation of other sessions while rotating and retaining the current session.
 
 ### Not in the current milestone
 
@@ -190,6 +196,28 @@ Reset links expire after one hour. Malformed, expired, or reused links show the 
 non-sensitive invalid-link state. Suspended or deactivated accounts do not receive a
 reset message, without disclosing their status publicly.
 
+### Change password
+
+1. An authenticated, active, email-verified user opens `/settings/security`.
+2. The page checks the Better Auth session and VocaForge account state on the server
+   before rendering private content.
+3. The user enters the current password, a new password, and confirmation.
+4. The client validates the shared 8–128 character policy, matching confirmation, and
+   that the new password differs from the current password.
+5. The form calls Better Auth's core `changePassword` client API with
+   `revokeOtherSessions: true`; application code never reads or writes password hashes.
+6. A narrow Better Auth `before` hook also rejects reuse of the current password on the
+   server without storing or logging either password.
+7. Better Auth verifies the current password, hashes and stores the new password, removes
+   the user's existing sessions, creates a replacement session for this device, and
+   updates its session cookie.
+8. The form clears all password fields and confirms that the current device remains
+   signed in while other sessions have been revoked.
+
+Expired or invalid sessions return to `/login` with the safe intended destination. An
+incorrect current password is reported beside that field without exposing provider or
+database details.
+
 ## 5. Validation and Error Handling
 
 - Validate untrusted form input.
@@ -261,7 +289,26 @@ The email link origin is validated against `BETTER_AUTH_URL`, and the applicatio
 accepts a user-supplied external reset callback. Delivery failures are not returned in a
 way that reveals whether an account exists.
 
-## 9. Google OAuth
+## 9. Authenticated Password Change
+
+L-11 uses the installed Better Auth `1.6.26` `/change-password` endpoint through
+`authClient.changePassword`. The official request includes `currentPassword`,
+`newPassword`, and `revokeOtherSessions: true`.
+
+Password policy remains consistent across registration, recovery, and authenticated
+change flows: a password must contain 8–128 characters. Client validation improves
+feedback, while Better Auth remains authoritative for current-password verification and
+server-side length limits. A scoped Better Auth request hook enforces that the new
+password differs from the current password even when the client is bypassed. The endpoint
+is protected by Better Auth's authoritative session middleware and its default
+change-password rate limit of three requests per ten seconds.
+
+With `revokeOtherSessions: true`, Better Auth revokes all stored sessions and immediately
+creates a replacement session/cookie for the current device. This is the library's
+official behavior and is not a separate logout-all-devices feature or a direct Prisma
+session mutation.
+
+## 10. Google OAuth
 
 Google sign-in is Phase 2 in the Functional Specification and is intentionally deferred.
 
@@ -275,7 +322,7 @@ Do not:
 
 unless the task explicitly requests Google OAuth.
 
-## 10. Secrets and Environment
+## 11. Secrets and Environment
 
 - Never print or copy secret values from `.env*`.
 - Never commit auth secrets, database URLs, OAuth secrets, session tokens, or password
@@ -288,7 +335,7 @@ unless the task explicitly requests Google OAuth.
 - Password recovery reuses those same variables. `AUTH_EMAIL_REPLY_TO` is optional and,
   when set, is applied to authentication emails.
 
-## 11. Database Safety
+## 12. Database Safety
 
 Auth work must not:
 
@@ -301,7 +348,7 @@ Auth work must not:
 
 The current auth milestone should work with the existing schema.
 
-## 12. Verification Checklist
+## 13. Verification Checklist
 
 For the current auth milestone, verify at minimum:
 
@@ -325,14 +372,19 @@ For the current auth milestone, verify at minimum:
 - A valid reset link changes the password and revokes prior sessions.
 - Expired, malformed, and reused reset links fail safely.
 - Reset requests are rate-limited and guarded against accidental duplicate submission.
+- Unauthenticated users cannot render `/settings/security`.
+- Change-password requires the correct current password and enforces the shared password
+  policy.
+- A successful change clears password fields, keeps the current device signed in, and
+  revokes other sessions.
+- The old password can no longer sign in and the new password can.
 - Relevant lint/type/build/tests pass, or remaining failures are explained.
 
-## 13. Later Authentication Roadmap
+## 14. Later Authentication Roadmap
 
 After the basic flow is stable, later tasks may add:
 
-1. Change password from an authenticated account area.
-2. Google OAuth.
-3. Advanced session/account controls when prioritized.
+1. Google OAuth.
+2. Advanced session/account controls when prioritized.
 
 Do not bundle these into the current milestone without instruction.
