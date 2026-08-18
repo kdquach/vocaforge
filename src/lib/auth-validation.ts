@@ -18,6 +18,34 @@ export type ChangePasswordField =
 
 export type FieldErrors<Field extends string> = Partial<Record<Field, string>>;
 
+export type DisplayNameValidationResult =
+  | { success: true; name: string }
+  | { success: false; error: string };
+
+export function validateDisplayName(value: unknown): DisplayNameValidationResult {
+  if (typeof value !== "string") {
+    return { success: false, error: "Enter your display name." };
+  }
+
+  const name = value.trim();
+
+  if (name.length < AUTH_LIMITS.nameMin) {
+    return {
+      success: false,
+      error: `Use at least ${AUTH_LIMITS.nameMin} characters for your name.`,
+    };
+  }
+
+  if (name.length > AUTH_LIMITS.nameMax) {
+    return {
+      success: false,
+      error: `Use no more than ${AUTH_LIMITS.nameMax} characters for your name.`,
+    };
+  }
+
+  return { success: true, name };
+}
+
 export function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
 }
@@ -66,13 +94,11 @@ export function validateRegistration(values: {
   confirmPassword: string;
 }): FieldErrors<RegisterField> {
   const errors: FieldErrors<RegisterField> = {};
-  const name = values.name.trim();
+  const nameValidation = validateDisplayName(values.name);
   const emailError = validateEmailAddress(values.email);
 
-  if (name.length < AUTH_LIMITS.nameMin) {
-    errors.name = `Use at least ${AUTH_LIMITS.nameMin} characters for your name.`;
-  } else if (name.length > AUTH_LIMITS.nameMax) {
-    errors.name = `Keep your name under ${AUTH_LIMITS.nameMax} characters.`;
+  if (!nameValidation.success) {
+    errors.name = nameValidation.error;
   }
 
   if (emailError) {

@@ -7,7 +7,7 @@ import { LogOutIcon } from "@/components/icons";
 import { authClient } from "@/lib/auth-client";
 import { getAuthErrorMessage } from "@/lib/auth-validation";
 
-export function LogoutButton() {
+export function LogoutButton({ variant = "default" }: { variant?: "default" | "menu" }) {
   const router = useRouter();
   const [isPending, setIsPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -47,7 +47,11 @@ export function LogoutButton() {
         onClick={handleLogout}
         disabled={isPending}
         aria-busy={isPending}
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-md)] border border-border-strong bg-surface px-4 text-sm font-semibold text-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] hover:bg-surface-subtle disabled:border-border disabled:bg-surface-subtle disabled:text-foreground-disabled"
+        className={
+          variant === "menu"
+            ? "inline-flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-sm)] px-3 text-left text-sm font-semibold text-error-foreground transition-colors duration-[var(--motion-fast)] hover:bg-error-soft disabled:bg-surface-subtle disabled:text-foreground-disabled"
+            : "inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-md)] border border-border-strong bg-surface px-4 text-sm font-semibold text-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] hover:bg-surface-subtle disabled:border-border disabled:bg-surface-subtle disabled:text-foreground-disabled"
+        }
       >
         {isPending ? (
           <span
@@ -63,7 +67,11 @@ export function LogoutButton() {
         <p
           role="alert"
           aria-live="assertive"
-          className="max-w-64 text-right text-sm leading-5 text-error-foreground"
+          className={
+            variant === "menu"
+              ? "max-w-64 px-3 text-left text-sm leading-5 text-error-foreground"
+              : "max-w-64 text-right text-sm leading-5 text-error-foreground"
+          }
         >
           {errorMessage}
         </p>

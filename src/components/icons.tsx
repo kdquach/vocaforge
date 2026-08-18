@@ -113,3 +113,56 @@ export function RefreshCwIcon(props: IconProps) {
     </IconFrame>
   );
 }
+
+export function UserIcon(props: IconProps) {
+  return (
+    <IconFrame {...props}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 22a8 8 0 0 1 16 0" />
+    </IconFrame>
+  );
+}
+
+export function PencilIcon(props: IconProps) {
+  return (
+    <IconFrame {...props}>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </IconFrame>
+  );
+}
+
+export function FlameIcon(props: IconProps) {
+  return (
+    <IconFrame {...props}>
+      <path d="M12 22c4 0 7-2.9 7-7 0-3-1.5-5.2-4.5-8.5.2 2.6-1.2 4.1-2.5 4.5.2-3.5-1.8-6.4-5-9-1 4.8-4 7.3-4 12 0 4.4 3.6 8 9 8Z" />
+      <path d="M9 18c0-2 1-3.2 3-5 0 2 1 3 2 4 .1 1.7-.8 3-2.5 3S9 19.2 9 18Z" />
+    </IconFrame>
+  );
+}
+
+export function BoltIcon(props: IconProps) {
+  return (
+    <IconFrame {...props}>
+      <path d="m13 2-9 12h8l-1 8 9-12h-8Z" />
+    </IconFrame>
+  );
+}
+
+export function TargetIcon(props: IconProps) {
+  return (
+    <IconFrame {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1" />
+    </IconFrame>
+  );
+}
+
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <IconFrame {...props}>
+      <path d="m6 9 6 6 6-6" />
+    </IconFrame>
+  );
+}

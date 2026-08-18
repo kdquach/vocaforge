@@ -93,6 +93,10 @@ The Sprint 3 onboarding foundation implements the first three items on the prote
 accepted daily vocabulary goals are `5`, `10`, `15`, and `20`; interested Topics must
 exist and be active. See `docs/ONBOARDING.md` for the persistence and redirect contract.
 
+L-08 and L-09 are implemented on `/profile` and `/settings/profile`. Profile statistics
+are derived from existing learner records, and the MVP editor changes only the display
+name. See `docs/PROFILE.md` for the metric and authorization rules.
+
 Placement tests, IELTS target, daily study time, avatar upload, account deletion, and
 logout-all-devices are later-scope items according to their priorities.
 

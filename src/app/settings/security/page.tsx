@@ -1,10 +1,8 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { AppHeader } from "@/components/app-header";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
-import { BrandMark } from "@/components/brand-mark";
 import { ShieldCheckIcon } from "@/components/icons";
-import { LogoutButton } from "@/components/logout-button";
 import { getSessionUser } from "@/lib/server-auth";
 
 export default async function SecuritySettingsPage() {
@@ -24,26 +22,7 @@ export default async function SecuritySettingsPage() {
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-7xl items-start justify-between gap-4 px-4 py-4 sm:items-center sm:px-6 lg:px-8">
-          <Link
-            href="/dashboard"
-            aria-label="VocaForge dashboard"
-            className="rounded-[var(--radius-md)]"
-          >
-            <BrandMark />
-          </Link>
-          <div className="flex flex-wrap items-start justify-end gap-2 sm:items-center">
-            <Link
-              href="/dashboard"
-              className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-md)] px-4 text-sm font-semibold text-primary transition-colors duration-[var(--motion-fast)] hover:bg-primary-soft"
-            >
-              Back to dashboard
-            </Link>
-            <LogoutButton />
-          </div>
-        </div>
-      </header>
+      <AppHeader user={{ name: user.name, image: user.image }} />
 
       <main
         id="main-content"

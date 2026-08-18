@@ -276,7 +276,9 @@ Phase 2 and Advanced features should follow only after the core MVP is stable or
 
 ## 11. Current Task Boundary
 
-The Sprint 3 onboarding foundation covers only current CEFR level, daily vocabulary
-goal, and interested Topics. It reuses the existing models and authentication/session
-guards. Placement testing, IELTS targets, study-time preferences, profile editing, and
-the vocabulary-learning/SRS flow remain separate future tasks.
+The Sprint 3 learner foundation includes onboarding plus L-08 View Profile and L-09 Edit
+Profile. Profile routes reuse the existing authentication/session guards, derive metrics
+from current learning data, and permit only display-name updates. Placement testing,
+IELTS targets, study-time preferences, avatar/email changes, learning-preference editing,
+and the vocabulary-learning/SRS flow remain separate future tasks. See
+`docs/PROFILE.md`.
