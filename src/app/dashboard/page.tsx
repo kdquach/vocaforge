@@ -23,7 +23,7 @@ export default async function DashboardPage() {
     redirect("/onboarding");
   }
 
-  const firstName = user.name.trim().split(/\s+/)[0] || "learner";
+  const firstName = user.name.trim().split(/\s+/)[0] || "bạn";
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -33,13 +33,13 @@ export default async function DashboardPage() {
         <section className="border-b border-border pb-8 sm:pb-10">
           <div className="min-w-0 max-w-3xl">
             <p className="font-heading text-sm font-semibold text-primary">
-              Your learning workspace
+              Không gian học tập của bạn
             </p>
             <h1 className="mt-3 break-words text-3xl font-bold leading-10 tracking-[-0.03em] text-foreground sm:text-4xl sm:leading-[3rem]">
-              Welcome, {firstName}.
+              Chào {firstName}.
             </h1>
             <p className="mt-3 max-w-2xl text-lg leading-7 text-foreground-muted">
-              Build your vocabulary through focused learning and deliberate review.
+              Xây dựng vốn từ bằng việc học tập trung và ôn luyện có chủ đích.
             </p>
           </div>
         </section>
@@ -56,11 +56,11 @@ export default async function DashboardPage() {
               id="learning-space-heading"
               className="mt-6 text-2xl font-semibold leading-8 text-foreground"
             >
-              Your learning space is ready
+              Không gian học tập đã sẵn sàng
             </h2>
             <p className="mt-3 max-w-2xl leading-7 text-foreground-muted">
-              Vocabulary activity and review progress will appear here after you begin
-              studying. No learning data has been recorded yet.
+              Hoạt động học từ vựng và tiến độ ôn tập sẽ xuất hiện tại đây sau khi bạn
+              bắt đầu học. Hiện chưa có dữ liệu học tập nào được ghi nhận.
             </p>
           </section>
         </div>

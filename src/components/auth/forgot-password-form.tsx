@@ -63,7 +63,7 @@ export function ForgotPasswordForm() {
 
       if (error) {
         setFormError(
-          "We could not process your request right now. Please wait and try again.",
+          "Hiện chưa thể xử lý yêu cầu của bạn. Vui lòng đợi một lúc rồi thử lại.",
         );
         setCooldown(REQUEST_COOLDOWN_SECONDS);
         return;
@@ -71,12 +71,12 @@ export function ForgotPasswordForm() {
 
       setEmail(normalizedEmail);
       setSuccessMessage(
-        "If this email is registered, we sent instructions for resetting the password. Check your inbox and spam folder.",
+        "Nếu email này đã được đăng ký, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu. Hãy kiểm tra hộp thư đến và thư rác.",
       );
       setCooldown(REQUEST_COOLDOWN_SECONDS);
     } catch {
       setFormError(
-        "We could not process your request right now. Check your connection and try again.",
+        "Hiện chưa thể xử lý yêu cầu. Hãy kiểm tra kết nối và thử lại.",
       );
     } finally {
       submissionStarted.current = false;
@@ -108,13 +108,13 @@ export function ForgotPasswordForm() {
         id="recovery-email"
         name="email"
         type="email"
-        label="Email address"
+        label="Địa chỉ email"
         value={email}
         onChange={(event) => {
           setEmail(event.target.value);
           if (emailError) setEmailError("");
         }}
-        placeholder="you@example.com"
+        placeholder="ban@example.com"
         autoComplete="email"
         inputMode="email"
         maxLength={AUTH_LIMITS.emailMax}
@@ -126,9 +126,9 @@ export function ForgotPasswordForm() {
       <SubmitButton
         pending={isSubmitting}
         idleLabel={
-          cooldown > 0 ? `Send again in ${cooldown}s` : "Send reset instructions"
+          cooldown > 0 ? `Gửi lại sau ${cooldown} giây` : "Gửi hướng dẫn đặt lại"
         }
-        pendingLabel="Sending instructions..."
+        pendingLabel="Đang gửi hướng dẫn..."
         disabled={cooldown > 0}
         icon={<MailIcon className="size-4" />}
       />

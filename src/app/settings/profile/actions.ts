@@ -41,7 +41,7 @@ export async function updateProfileName(input: unknown): Promise<UpdateProfileRe
   if (!validation.success) {
     return {
       success: false,
-      message: "Review your display name and try again.",
+      message: "Hãy kiểm tra tên hiển thị và thử lại.",
       fieldError: validation.error,
     };
   }
@@ -67,7 +67,7 @@ export async function updateProfileName(input: unknown): Promise<UpdateProfileRe
     console.error("Profile name could not be updated.");
     return {
       success: false,
-      message: "We could not update your profile right now. Please try again.",
+      message: "Hiện chưa thể cập nhật hồ sơ. Vui lòng thử lại.",
     };
   }
 
@@ -95,7 +95,7 @@ export async function updateProfileName(input: unknown): Promise<UpdateProfileRe
 
     return {
       success: false,
-      message: "We could not update your profile right now. Please try again.",
+      message: "Hiện chưa thể cập nhật hồ sơ. Vui lòng thử lại.",
     };
   }
 

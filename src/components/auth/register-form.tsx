@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 
 import { FormAlert, FormField, SubmitButton } from "@/components/auth/form-controls";
+import { requestVerificationEmail } from "@/app/verify-email/actions";
 import { authClient } from "@/lib/auth-client";
 import {
   AUTH_LIMITS,
@@ -79,7 +80,17 @@ export function RegisterForm() {
       }
 
       const email = normalizeEmail(values.email);
-      router.replace(`/verify-email?email=${encodeURIComponent(email)}&sent=1`);
+      const deliveryResult = await requestVerificationEmail({ email });
+      const verificationUrl = new URL("/verify-email", window.location.origin);
+      verificationUrl.searchParams.set("email", email);
+
+      if (deliveryResult.success) {
+        verificationUrl.searchParams.set("sent", "1");
+      } else {
+        verificationUrl.searchParams.set("delivery", "failed");
+      }
+
+      router.replace(`${verificationUrl.pathname}${verificationUrl.search}`);
       router.refresh();
     } catch (error: unknown) {
       setFormError(getAuthErrorMessage(error, "register"));
@@ -102,8 +113,8 @@ export function RegisterForm() {
         id="name"
         name="name"
         type="text"
-        label="Display name"
-        placeholder="How should we call you?"
+        label="Tên hiển thị"
+        placeholder="Bạn muốn được gọi là gì?"
         autoComplete="name"
         minLength={AUTH_LIMITS.nameMin}
         maxLength={AUTH_LIMITS.nameMax}
@@ -116,8 +127,8 @@ export function RegisterForm() {
         id="email"
         name="email"
         type="email"
-        label="Email address"
-        placeholder="you@example.com"
+        label="Địa chỉ email"
+        placeholder="ban@example.com"
         autoComplete="email"
         inputMode="email"
         maxLength={AUTH_LIMITS.emailMax}
@@ -130,23 +141,23 @@ export function RegisterForm() {
         id="password"
         name="password"
         type="password"
-        label="Password"
-        placeholder="Create a password"
+        label="Mật khẩu"
+        placeholder="Tạo mật khẩu"
         autoComplete="new-password"
         minLength={AUTH_LIMITS.passwordMin}
         maxLength={AUTH_LIMITS.passwordMax}
         required
         disabled={isSubmitting}
         error={errors.password}
-        hint={`${AUTH_LIMITS.passwordMin}-${AUTH_LIMITS.passwordMax} characters.`}
+        hint={`Từ ${AUTH_LIMITS.passwordMin} đến ${AUTH_LIMITS.passwordMax} ký tự.`}
       />
 
       <FormField
         id="confirm-password"
         name="confirmPassword"
         type="password"
-        label="Confirm password"
-        placeholder="Enter your password again"
+        label="Xác nhận mật khẩu"
+        placeholder="Nhập lại mật khẩu"
         autoComplete="new-password"
         minLength={AUTH_LIMITS.passwordMin}
         maxLength={AUTH_LIMITS.passwordMax}
@@ -157,8 +168,8 @@ export function RegisterForm() {
 
       <SubmitButton
         pending={isSubmitting}
-        idleLabel="Create account"
-        pendingLabel="Creating account..."
+        idleLabel="Tạo tài khoản"
+        pendingLabel="Đang tạo tài khoản..."
       />
     </form>
   );

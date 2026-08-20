@@ -27,15 +27,15 @@ export default async function ResetPasswordPage({
 
   return (
     <AuthShell
-      eyebrow="Account recovery"
-      title="Choose a new password"
-      description="Use a strong password you do not use for another account."
+      eyebrow="Khôi phục tài khoản"
+      title="Chọn mật khẩu mới"
+      description="Hãy dùng mật khẩu mạnh và không sử dụng cho tài khoản khác."
       footer={
         <Link
           href="/login"
           className="rounded-[var(--radius-xs)] font-semibold text-primary underline-offset-4 hover:underline"
         >
-          Back to login
+          Quay lại đăng nhập
         </Link>
       }
     >

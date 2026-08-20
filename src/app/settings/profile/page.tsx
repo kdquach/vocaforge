@@ -4,12 +4,17 @@ import { redirect } from "next/navigation";
 
 import { AppHeader } from "@/components/app-header";
 import { EditProfileForm } from "@/components/profile/edit-profile-form";
-import { PencilIcon, ShieldCheckIcon, UserIcon } from "@/components/icons";
+import {
+  PencilIcon,
+  ShieldCheckIcon,
+  TargetIcon,
+  UserIcon,
+} from "@/components/icons";
 import { getSessionUser } from "@/lib/server-auth";
 
 export const metadata: Metadata = {
-  title: "Edit profile",
-  description: "Update your VocaForge display name.",
+  title: "Chỉnh sửa hồ sơ",
+  description: "Cập nhật tên hiển thị trên VocaForge.",
 };
 
 export default async function ProfileSettingsPage() {
@@ -41,14 +46,14 @@ export default async function ProfileSettingsPage() {
       >
         <section className="border-b border-border pb-8 sm:pb-10">
           <p className="font-heading text-sm font-semibold text-primary">
-            Profile settings
+            Cài đặt hồ sơ
           </p>
           <h1 className="mt-3 text-3xl font-bold leading-10 tracking-[-0.03em] text-foreground sm:text-4xl sm:leading-[3rem]">
-            Edit your profile
+            Chỉnh sửa hồ sơ
           </h1>
           <p className="mt-3 max-w-2xl text-lg leading-7 text-foreground-muted">
-            Update the name shown across your VocaForge learning workspace. Your email
-            and learning preferences stay unchanged.
+            Cập nhật tên hiển thị trong không gian học VocaForge. Email và các lựa chọn
+            học tập của bạn sẽ không thay đổi.
           </p>
         </section>
 
@@ -59,7 +64,7 @@ export default async function ProfileSettingsPage() {
                 <PencilIcon className="size-5" />
               </div>
               <h2 className="font-heading text-xl font-semibold text-foreground">
-                Profile details
+                Thông tin hồ sơ
               </h2>
             </div>
             <div className="mt-7">
@@ -72,25 +77,33 @@ export default async function ProfileSettingsPage() {
               <UserIcon className="size-6" />
             </div>
             <h2 className="mt-6 font-heading text-xl font-semibold text-foreground">
-              What you can change
+              Nội dung có thể thay đổi
             </h2>
             <p className="mt-3 leading-7 text-foreground-muted">
-              This milestone supports display-name updates only. Avatar, email, and
-              learning-preference changes are handled separately.
+              Trong phiên bản này, bạn chỉ có thể cập nhật tên hiển thị. Việc thay đổi
+              ảnh đại diện và email chưa được hỗ trợ; lựa chọn học tập được quản lý ở
+              trang cài đặt riêng.
             </p>
             <div className="mt-6 border-t border-border pt-6">
               <Link
                 href="/profile"
                 className="inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-md)] border border-border-strong bg-surface px-4 text-sm font-semibold text-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] hover:bg-surface-subtle"
               >
-                View profile
+                Xem trang cá nhân
+              </Link>
+              <Link
+                href="/settings/learning"
+                className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] px-4 text-sm font-semibold text-primary transition-colors duration-[var(--motion-fast)] hover:bg-primary-soft"
+              >
+                <TargetIcon className="size-4" />
+                Cài đặt học tập
               </Link>
               <Link
                 href="/settings/security"
                 className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] px-4 text-sm font-semibold text-primary transition-colors duration-[var(--motion-fast)] hover:bg-primary-soft"
               >
                 <ShieldCheckIcon className="size-4" />
-                Change password
+                Đổi mật khẩu
               </Link>
             </div>
           </aside>

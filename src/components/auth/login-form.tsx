@@ -104,8 +104,8 @@ export function LoginForm({
         id="email"
         name="email"
         type="email"
-        label="Email address"
-        placeholder="you@example.com"
+        label="Địa chỉ email"
+        placeholder="ban@example.com"
         autoComplete="email"
         inputMode="email"
         maxLength={320}
@@ -118,8 +118,8 @@ export function LoginForm({
         id="password"
         name="password"
         type="password"
-        label="Password"
-        placeholder="Enter your password"
+        label="Mật khẩu"
+        placeholder="Nhập mật khẩu"
         autoComplete="current-password"
         maxLength={128}
         required
@@ -132,14 +132,14 @@ export function LoginForm({
           href="/forgot-password"
           className="inline-flex min-h-11 items-center rounded-[var(--radius-xs)] text-sm font-semibold text-primary underline-offset-4 hover:underline"
         >
-          Forgot password?
+          Quên mật khẩu?
         </Link>
       </div>
 
       <SubmitButton
         pending={isSubmitting}
-        idleLabel="Log in"
-        pendingLabel="Logging in..."
+        idleLabel="Đăng nhập"
+        pendingLabel="Đang đăng nhập..."
       />
     </form>
   );

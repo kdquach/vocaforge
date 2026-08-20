@@ -258,8 +258,11 @@ installed Better Auth `1.6.26` email OTP plugin in link mode:
 - Tokens are generated from 32 cryptographically random bytes, expire after one hour,
   rotate on resend, and can be consumed only once.
 - Verification permits at most three failed token attempts.
-- Sending is limited to three requests per 60 seconds by Better Auth; the UI also blocks
-  rapid duplicate submission for 60 seconds.
+- Registration and resend use a server action that asks Better Auth's server-only API to
+  create the OTP, then awaits Resend directly. The UI only reports success after Resend
+  accepts the request instead of relying on the background email callback.
+- Sending is limited to three requests per 60 seconds by the server action; the UI also
+  blocks rapid duplicate submission for 60 seconds.
 - The public resend response is deliberately generic so it does not reveal whether an
   account exists.
 - Unused email OTP sign-in, password-reset, and email-change routes remain disabled.

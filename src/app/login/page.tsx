@@ -31,22 +31,22 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const error = firstString(params.error);
   const initialMessage =
     error === "account-unavailable"
-      ? "This account is not currently available. Contact support if you think this is a mistake."
+      ? "Tài khoản này hiện không khả dụng. Hãy liên hệ bộ phận hỗ trợ nếu bạn cho rằng đây là nhầm lẫn."
       : "";
 
   return (
     <AuthShell
-      eyebrow="Welcome back"
-      title="Continue learning"
-      description="Log in to pick up where you left off and keep your momentum going."
+      eyebrow="Chào mừng bạn trở lại"
+      title="Tiếp tục học"
+      description="Đăng nhập để tiếp tục từ nơi bạn đã dừng và duy trì nhịp học."
       footer={
         <>
-          New to VocaForge?{" "}
+          Bạn chưa có tài khoản VocaForge?{" "}
           <Link
             href="/register"
             className="rounded-[var(--radius-xs)] font-semibold text-primary underline-offset-4 hover:underline"
           >
-            Create an account
+            Tạo tài khoản
           </Link>
         </>
       }

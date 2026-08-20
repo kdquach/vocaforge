@@ -72,7 +72,7 @@ export function PasswordField({
   ...props
 }: Omit<FormFieldProps, "type" | "endAdornment">) {
   const [isVisible, setIsVisible] = useState(false);
-  const actionLabel = `${isVisible ? "Hide" : "Show"} ${label.toLowerCase()}`;
+  const actionLabel = `${isVisible ? "Ẩn" : "Hiện"} ${label.toLowerCase()}`;
 
   return (
     <FormField

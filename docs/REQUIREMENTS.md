@@ -97,6 +97,11 @@ L-08 and L-09 are implemented on `/profile` and `/settings/profile`. Profile sta
 are derived from existing learner records, and the MVP editor changes only the display
 name. See `docs/PROFILE.md` for the metric and authorization rules.
 
+L-116 is implemented on `/settings/learning`. It lets a completed learner update the
+same CEFR level, daily vocabulary goal, and active Topic interests selected during
+Onboarding. See `docs/LEARNING_PREFERENCES.md` for validation, authorization, and
+persistence rules.
+
 Placement tests, IELTS target, daily study time, avatar upload, account deletion, and
 logout-all-devices are later-scope items according to their priorities.
 

@@ -61,10 +61,10 @@ export function EditProfileForm({
       }
 
       setName(result.name);
-      setSuccessMessage("Your display name has been updated.");
+      setSuccessMessage("Đã cập nhật tên hiển thị.");
       router.refresh();
     } catch {
-      setFormError("We could not update your profile right now. Please try again.");
+      setFormError("Hiện chưa thể cập nhật hồ sơ. Vui lòng thử lại.");
     } finally {
       submissionStarted.current = false;
       setIsSubmitting(false);
@@ -90,7 +90,7 @@ export function EditProfileForm({
         id="display-name"
         name="name"
         type="text"
-        label="Display name"
+        label="Tên hiển thị"
         value={name}
         onChange={(event) => {
           setName(event.target.value);
@@ -103,25 +103,25 @@ export function EditProfileForm({
         required
         disabled={isSubmitting}
         error={nameError}
-        hint={`${AUTH_LIMITS.nameMin}-${AUTH_LIMITS.nameMax} characters. Leading and trailing spaces are removed.`}
+        hint={`Từ ${AUTH_LIMITS.nameMin} đến ${AUTH_LIMITS.nameMax} ký tự. Khoảng trắng ở đầu và cuối sẽ được loại bỏ.`}
       />
 
       <FormField
         id="profile-email"
         type="email"
-        label="Email address"
+        label="Địa chỉ email"
         value={email}
         readOnly
         aria-readonly="true"
         tabIndex={0}
         className="bg-surface-subtle text-foreground-muted"
-        hint="Email changes are not available in this profile milestone."
+        hint="Chức năng thay đổi email chưa có trong phiên bản hồ sơ này."
       />
 
       <SubmitButton
         pending={isSubmitting}
-        idleLabel="Save display name"
-        pendingLabel="Saving name..."
+        idleLabel="Lưu tên hiển thị"
+        pendingLabel="Đang lưu tên..."
       />
     </form>
   );

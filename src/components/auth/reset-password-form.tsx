@@ -102,14 +102,14 @@ export function ResetPasswordForm({
       <RecoveryStatus
         tone="error"
         icon={<AlertCircleIcon className="size-6" />}
-        title="This reset link cannot be used"
-        description="The link is invalid, expired, or has already been used. Request a new one to continue."
+        title="Không thể sử dụng liên kết đặt lại này"
+        description="Liên kết không hợp lệ, đã hết hạn hoặc đã được sử dụng. Hãy yêu cầu liên kết mới để tiếp tục."
       >
         <Link
           href="/forgot-password"
           className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-md)] bg-primary px-5 text-base font-semibold text-primary-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] hover:bg-primary-hover"
         >
-          Request a new link
+          Yêu cầu liên kết mới
         </Link>
       </RecoveryStatus>
     );
@@ -120,14 +120,14 @@ export function ResetPasswordForm({
       <RecoveryStatus
         tone="success"
         icon={<CheckIcon className="size-6" />}
-        title="Password updated"
-        description="Your password has been changed and existing sessions have been signed out. You can now log in with the new password."
+        title="Đã cập nhật mật khẩu"
+        description="Mật khẩu đã được thay đổi và các phiên đăng nhập hiện có đã bị đăng xuất. Bạn có thể đăng nhập bằng mật khẩu mới."
       >
         <Link
           href="/login"
           className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-md)] bg-primary px-5 text-base font-semibold text-primary-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] hover:bg-primary-hover"
         >
-          Continue to login
+          Tiếp tục đăng nhập
         </Link>
       </RecoveryStatus>
     );
@@ -146,23 +146,23 @@ export function ResetPasswordForm({
         id="new-password"
         name="password"
         type="password"
-        label="New password"
-        placeholder="Create a new password"
+        label="Mật khẩu mới"
+        placeholder="Tạo mật khẩu mới"
         autoComplete="new-password"
         minLength={AUTH_LIMITS.passwordMin}
         maxLength={AUTH_LIMITS.passwordMax}
         required
         disabled={isSubmitting}
         error={errors.password}
-        hint={`${AUTH_LIMITS.passwordMin}-${AUTH_LIMITS.passwordMax} characters.`}
+        hint={`Từ ${AUTH_LIMITS.passwordMin} đến ${AUTH_LIMITS.passwordMax} ký tự.`}
       />
 
       <FormField
         id="confirm-new-password"
         name="confirmPassword"
         type="password"
-        label="Confirm new password"
-        placeholder="Enter your new password again"
+        label="Xác nhận mật khẩu mới"
+        placeholder="Nhập lại mật khẩu mới"
         autoComplete="new-password"
         minLength={AUTH_LIMITS.passwordMin}
         maxLength={AUTH_LIMITS.passwordMax}
@@ -173,8 +173,8 @@ export function ResetPasswordForm({
 
       <SubmitButton
         pending={isSubmitting}
-        idleLabel="Set new password"
-        pendingLabel="Updating password..."
+        idleLabel="Đặt mật khẩu mới"
+        pendingLabel="Đang cập nhật mật khẩu..."
       />
     </form>
   );

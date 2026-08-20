@@ -9,7 +9,8 @@
     "lint": "eslint",
     "topics:bootstrap": "node scripts/bootstrap-topics.mjs",
     "test:topic-bootstrap": "node --test scripts/bootstrap-topics.test.mjs",
-    "test:profile": "node --experimental-strip-types --test tests/profile.test.mjs"
+    "test:profile": "node --experimental-strip-types --test tests/profile.test.mjs",
+    "test:learning-preferences": "node --experimental-strip-types --test tests/learning-preferences.test.mjs"
   },
   "dependencies": {
     "@better-auth/prisma-adapter": "^1.6.26",

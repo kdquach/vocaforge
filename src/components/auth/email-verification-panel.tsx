@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
+import { requestVerificationEmail } from "@/app/verify-email/actions";
 import { FormAlert, FormField, SubmitButton } from "@/components/auth/form-controls";
 import {
   AlertCircleIcon,
@@ -25,6 +26,7 @@ type EmailVerificationPanelProps = {
   token: string;
   invalidToken: boolean;
   wasSent: boolean;
+  deliveryFailed: boolean;
 };
 
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -34,6 +36,7 @@ export function EmailVerificationPanel({
   token,
   invalidToken,
   wasSent,
+  deliveryFailed,
 }: EmailVerificationPanelProps) {
   const [state, setState] = useState<VerificationState>(
     invalidToken || (token && !initialEmail)
@@ -44,10 +47,14 @@ export function EmailVerificationPanel({
   );
   const [email, setEmail] = useState(initialEmail);
   const [emailError, setEmailError] = useState("");
-  const [formError, setFormError] = useState("");
+  const [formError, setFormError] = useState(
+    deliveryFailed
+      ? "Tài khoản đã được tạo nhưng hiện chưa thể gửi email xác minh. Vui lòng thử lại sau ít phút."
+      : "",
+  );
   const [resendMessage, setResendMessage] = useState(
     wasSent
-      ? "We sent a verification link. Check your inbox and spam folder."
+      ? "Chúng tôi đã gửi liên kết xác minh. Hãy kiểm tra hộp thư đến và thư rác."
       : "",
   );
   const [isResending, setIsResending] = useState(false);
@@ -130,23 +137,29 @@ export function EmailVerificationPanel({
 
     try {
       const normalizedEmail = normalizeEmail(email);
-      const { error } = await authClient.sendVerificationEmail({
-        email: normalizedEmail,
-        callbackURL: "/verify-email",
-      });
+      const result = await requestVerificationEmail({ email: normalizedEmail });
 
-      if (error) {
-        setFormError("We could not send a verification email right now. Please try again later.");
+      if (!result.success) {
+        setFormError(result.message);
+        if (result.fieldError) {
+          setEmailError(result.fieldError);
+          requestAnimationFrame(() =>
+            document.getElementById("verification-email")?.focus(),
+          );
+        }
+        if (result.retryAfterSeconds) {
+          setCooldown(result.retryAfterSeconds);
+        }
         return;
       }
 
       setEmail(normalizedEmail);
       setResendMessage(
-        "If an account can be verified, we sent a new link. Check your inbox and spam folder.",
+        "Nếu tài khoản có thể được xác minh, chúng tôi đã gửi liên kết mới. Hãy kiểm tra hộp thư đến và thư rác.",
       );
       setCooldown(RESEND_COOLDOWN_SECONDS);
     } catch {
-      setFormError("We could not send a verification email right now. Please try again later.");
+      setFormError("Hiện chưa thể gửi email xác minh. Vui lòng thử lại sau.");
     } finally {
       resendStarted.current = false;
       setIsResending(false);
@@ -163,8 +176,8 @@ export function EmailVerificationPanel({
             aria-hidden="true"
           />
         }
-        title="Verifying your email"
-        description="Please wait while we securely check this verification link."
+        title="Đang xác minh email"
+        description="Vui lòng đợi trong khi chúng tôi kiểm tra liên kết xác minh một cách an toàn."
         live
       />
     );
@@ -175,14 +188,14 @@ export function EmailVerificationPanel({
       <StatusCard
         tone="success"
         icon={<CheckIcon className="size-6" />}
-        title="Email verified"
-        description="Your email address is confirmed. You can now log in and continue to your learning workspace."
+        title="Đã xác minh email"
+        description="Địa chỉ email của bạn đã được xác nhận. Bạn có thể đăng nhập và tiếp tục học."
       >
         <Link
           href="/login"
           className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-md)] bg-primary px-5 text-base font-semibold text-primary-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] hover:bg-primary-hover"
         >
-          Continue to login
+          Tiếp tục đăng nhập
         </Link>
       </StatusCard>
     );
@@ -203,26 +216,26 @@ export function EmailVerificationPanel({
         }
         title={
           state === "expired"
-            ? "This link has expired"
+            ? "Liên kết này đã hết hạn"
             : state === "invalid"
-              ? "This link cannot be used"
-              : "Check your email"
+              ? "Không thể sử dụng liên kết này"
+              : "Kiểm tra email của bạn"
         }
         description={
           state === "expired"
-            ? "Verification links expire after one hour. Request a new link below."
+            ? "Liên kết xác minh hết hạn sau một giờ. Hãy yêu cầu liên kết mới bên dưới."
             : state === "invalid"
-              ? "This verification link is invalid or has already been used. Request a new link below."
-              : "Open the verification link we sent to finish setting up your account. The link expires after one hour."
+              ? "Liên kết xác minh không hợp lệ hoặc đã được sử dụng. Hãy yêu cầu liên kết mới bên dưới."
+              : "Mở liên kết xác minh đã được gửi để hoàn tất thiết lập tài khoản. Liên kết sẽ hết hạn sau một giờ."
         }
       />
 
       <div className="border-t border-border pt-6">
         <h2 className="font-heading text-lg font-semibold text-foreground">
-          Need a new link?
+          Bạn cần liên kết mới?
         </h2>
         <p className="mt-1 text-sm leading-6 text-foreground-muted">
-          Enter your email and we will send another link if the account can be verified.
+          Nhập email của bạn. Nếu tài khoản có thể được xác minh, chúng tôi sẽ gửi một liên kết khác.
         </p>
 
         <form onSubmit={handleResend} noValidate aria-busy={isResending} className="mt-5 space-y-4">
@@ -243,13 +256,13 @@ export function EmailVerificationPanel({
             id="verification-email"
             name="email"
             type="email"
-            label="Email address"
+            label="Địa chỉ email"
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
               if (emailError) setEmailError("");
             }}
-            placeholder="you@example.com"
+            placeholder="ban@example.com"
             autoComplete="email"
             inputMode="email"
             maxLength={AUTH_LIMITS.emailMax}
@@ -260,8 +273,8 @@ export function EmailVerificationPanel({
 
           <SubmitButton
             pending={isResending}
-            idleLabel={cooldown > 0 ? `Send again in ${cooldown}s` : "Send a new link"}
-            pendingLabel="Sending link..."
+            idleLabel={cooldown > 0 ? `Gửi lại sau ${cooldown} giây` : "Gửi liên kết mới"}
+            pendingLabel="Đang gửi liên kết..."
             disabled={cooldown > 0}
             icon={<RefreshCwIcon className="size-4" />}
           />

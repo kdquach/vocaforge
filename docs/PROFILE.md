@@ -49,5 +49,6 @@ checks outside the core endpoint. Application pages avoid stale display names by
 `getSessionUser`, which reads the current `User` record from Prisma, and by revalidating
 and refreshing affected routes after the update.
 
-Email changes, avatar upload/removal, learning-preference editing, and other account
-management features remain outside this milestone.
+Email changes, avatar upload/removal, and other account-management features remain
+outside this milestone. Learning-preference editing is implemented separately on
+`/settings/learning`, linked from the Profile preference panel.

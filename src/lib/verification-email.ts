@@ -23,6 +23,10 @@ type SendAuthEmailInput = {
   idempotencyKey: string;
 };
 
+type ResendErrorResponse = {
+  name?: unknown;
+};
+
 function getRequiredEnvironmentVariable(name: string) {
   const value = process.env[name]?.trim();
 
@@ -79,11 +83,11 @@ function escapeHtml(value: string) {
 
 function getExpiryLabel(expiresInSeconds: number) {
   if (expiresInSeconds === 60 * 60) {
-    return "1 hour";
+    return "1 giờ";
   }
 
   const minutes = Math.max(1, Math.round(expiresInSeconds / 60));
-  return `${minutes} minutes`;
+  return `${minutes} phút`;
 }
 
 async function sendAuthEmail({
@@ -103,6 +107,7 @@ async function sendAuthEmail({
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
       "Idempotency-Key": idempotencyKey,
+      "User-Agent": "VocaForge/1.0",
     },
     body: JSON.stringify({
       from,
@@ -117,6 +122,17 @@ async function sendAuthEmail({
   });
 
   if (!response.ok) {
+    const providerError = (await response
+      .json()
+      .catch(() => null)) as ResendErrorResponse | null;
+    const providerCode =
+      typeof providerError?.name === "string" ? providerError.name : "unknown";
+
+    console.error("Authentication email provider rejected a request.", {
+      category,
+      status: response.status,
+      providerCode,
+    });
     throw new Error("Authentication email delivery failed.");
   }
 }
@@ -139,34 +155,34 @@ export async function sendVerificationEmail({
 
   await sendAuthEmail({
     to: email,
-    subject: "Verify your VocaForge email",
+    subject: "Xác minh email VocaForge của bạn",
     html: `
         <!doctype html>
-        <html lang="en">
+        <html lang="vi">
           <body style="margin:0;background:#f7f9f8;color:#17211f;font-family:Arial,Helvetica,sans-serif;">
             <div style="max-width:600px;margin:0 auto;padding:32px 20px;">
               <div style="background:#ffffff;border:1px solid #d8e1de;border-radius:16px;padding:32px;">
                 <p style="margin:0 0 20px;color:#0f766e;font-size:15px;font-weight:700;">VocaForge</p>
-                <h1 style="margin:0 0 16px;font-size:28px;line-height:1.3;">Verify your email</h1>
+                <h1 style="margin:0 0 16px;font-size:28px;line-height:1.3;">Xác minh email của bạn</h1>
                 <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#52605c;">
-                  Confirm this email address to finish creating your VocaForge account.
+                  Xác nhận địa chỉ email này để hoàn tất việc tạo tài khoản VocaForge.
                 </p>
                 <p style="margin:0 0 24px;">
                   <a href="${safeVerificationLink}" style="display:inline-block;border-radius:12px;background:#0f766e;color:#ffffff;padding:14px 20px;font-size:16px;font-weight:700;text-decoration:none;">
-                    Verify email
+                    Xác minh email
                   </a>
                 </p>
                 <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#52605c;">
-                  This link expires in ${expiryLabel} and can be used only once.
+                  Liên kết này sẽ hết hạn sau ${expiryLabel} và chỉ có thể sử dụng một lần.
                 </p>
                 <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#52605c;">
-                  If the button does not work, copy and paste this link into your browser:
+                  Nếu nút không hoạt động, hãy sao chép và dán liên kết này vào trình duyệt:
                 </p>
                 <p style="margin:0 0 24px;font-size:13px;line-height:1.6;word-break:break-all;">
                   <a href="${safeVerificationLink}" style="color:#4338ca;">${safeVerificationLink}</a>
                 </p>
                 <p style="margin:0;font-size:14px;line-height:1.6;color:#52605c;">
-                  If you did not create a VocaForge account, you can safely ignore this email.
+                  Nếu bạn không tạo tài khoản VocaForge, bạn có thể bỏ qua email này.
                 </p>
               </div>
             </div>
@@ -176,11 +192,11 @@ export async function sendVerificationEmail({
     text: [
       "VocaForge",
       "",
-      "Verify your email to finish creating your VocaForge account:",
+      "Xác minh email để hoàn tất việc tạo tài khoản VocaForge:",
       verificationLink,
       "",
-      `This link expires in ${expiryLabel} and can be used only once.`,
-      "If you did not create a VocaForge account, you can safely ignore this email.",
+      `Liên kết này sẽ hết hạn sau ${expiryLabel} và chỉ có thể sử dụng một lần.`,
+      "Nếu bạn không tạo tài khoản VocaForge, bạn có thể bỏ qua email này.",
     ].join("\n"),
     category: "email_verification",
     idempotencyKey: `verify-email-${idempotencyHash}`,
@@ -202,34 +218,34 @@ export async function sendPasswordResetEmail({
 
   await sendAuthEmail({
     to: email,
-    subject: "Reset your VocaForge password",
+    subject: "Đặt lại mật khẩu VocaForge của bạn",
     html: `
       <!doctype html>
-      <html lang="en">
+      <html lang="vi">
         <body style="margin:0;background:#f7f9f8;color:#17211f;font-family:Arial,Helvetica,sans-serif;">
           <div style="max-width:600px;margin:0 auto;padding:32px 20px;">
             <div style="background:#ffffff;border:1px solid #d8e1de;border-radius:16px;padding:32px;">
               <p style="margin:0 0 20px;color:#0f766e;font-size:15px;font-weight:700;">VocaForge</p>
-              <h1 style="margin:0 0 16px;font-size:28px;line-height:1.3;">Reset your password</h1>
+              <h1 style="margin:0 0 16px;font-size:28px;line-height:1.3;">Đặt lại mật khẩu</h1>
               <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#52605c;">
-                Use the secure link below to choose a new password for your VocaForge account.
+                Dùng liên kết bảo mật bên dưới để chọn mật khẩu mới cho tài khoản VocaForge.
               </p>
               <p style="margin:0 0 24px;">
                 <a href="${escapedResetUrl}" style="display:inline-block;border-radius:12px;background:#0f766e;color:#ffffff;padding:14px 20px;font-size:16px;font-weight:700;text-decoration:none;">
-                  Reset password
+                  Đặt lại mật khẩu
                 </a>
               </p>
               <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#52605c;">
-                This link expires in ${expiryLabel} and can be used only once.
+                Liên kết này sẽ hết hạn sau ${expiryLabel} và chỉ có thể sử dụng một lần.
               </p>
               <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#52605c;">
-                If the button does not work, copy and paste this link into your browser:
+                Nếu nút không hoạt động, hãy sao chép và dán liên kết này vào trình duyệt:
               </p>
               <p style="margin:0 0 24px;font-size:13px;line-height:1.6;word-break:break-all;">
                 <a href="${escapedResetUrl}" style="color:#4338ca;">${escapedResetUrl}</a>
               </p>
               <p style="margin:0;font-size:14px;line-height:1.6;color:#52605c;">
-                If you did not request a password reset, you can safely ignore this email.
+                Nếu bạn không yêu cầu đặt lại mật khẩu, bạn có thể bỏ qua email này.
               </p>
             </div>
           </div>
@@ -239,11 +255,11 @@ export async function sendPasswordResetEmail({
     text: [
       "VocaForge",
       "",
-      "Use this secure link to reset your VocaForge password:",
+      "Dùng liên kết bảo mật này để đặt lại mật khẩu VocaForge:",
       safeResetUrl,
       "",
-      `This link expires in ${expiryLabel} and can be used only once.`,
-      "If you did not request a password reset, you can safely ignore this email.",
+      `Liên kết này sẽ hết hạn sau ${expiryLabel} và chỉ có thể sử dụng một lần.`,
+      "Nếu bạn không yêu cầu đặt lại mật khẩu, bạn có thể bỏ qua email này.",
     ].join("\n"),
     category: "password_reset",
     idempotencyKey: `reset-password-${idempotencyHash}`,

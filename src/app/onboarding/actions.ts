@@ -50,7 +50,7 @@ export async function completeOnboarding(
   if (!validation.success) {
     return {
       success: false,
-      message: "Review the highlighted choices before continuing.",
+      message: "Hãy kiểm tra các lựa chọn được đánh dấu trước khi tiếp tục.",
       fieldErrors: validation.fieldErrors,
     };
   }
@@ -135,9 +135,9 @@ export async function completeOnboarding(
       return {
         success: false,
         message:
-          "One or more selected topics are no longer available. Reload this page to get the latest list, then try again.",
+          "Một hoặc nhiều chủ đề đã chọn không còn khả dụng. Hãy tải lại trang để nhận danh sách mới nhất rồi thử lại.",
         fieldErrors: {
-          topicIds: "Choose only topics that are currently available.",
+          topicIds: "Chỉ chọn những chủ đề hiện đang khả dụng.",
         },
       };
     }
@@ -145,7 +145,7 @@ export async function completeOnboarding(
     console.error("Onboarding preferences could not be saved.");
     return {
       success: false,
-      message: "We could not save your preferences right now. Please try again.",
+      message: "Hiện chưa thể lưu lựa chọn của bạn. Vui lòng thử lại.",
     };
   }
 }

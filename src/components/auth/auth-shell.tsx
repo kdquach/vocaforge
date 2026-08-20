@@ -13,9 +13,9 @@ type AuthShellProps = {
 };
 
 const learningSteps = [
-  "Discover useful English",
-  "Practice with active recall",
-  "Review at the right time",
+  "Khám phá từ vựng hữu ích",
+  "Luyện tập bằng phương pháp chủ động gợi nhớ",
+  "Ôn tập vào đúng thời điểm",
 ] as const;
 
 export function AuthShell({
@@ -34,7 +34,7 @@ export function AuthShell({
 
           <Link
             href="/"
-            aria-label="VocaForge home"
+            aria-label="Trang chủ VocaForge"
             className="relative w-fit rounded-[var(--radius-md)]"
           >
             <BrandMark />
@@ -42,13 +42,13 @@ export function AuthShell({
 
           <div className="relative max-w-xl py-12">
             <p className="font-heading text-sm font-semibold text-primary">
-              A deliberate learning rhythm
+              Nhịp học có chủ đích
             </p>
             <h2 className="mt-4 max-w-lg text-balance font-heading text-4xl font-bold leading-[1.15] tracking-[-0.035em] text-foreground xl:text-5xl">
-              Learn deliberately. Remember confidently.
+              Học có chủ đích. Ghi nhớ tự tin.
             </h2>
             <p className="mt-5 max-w-lg text-lg leading-7 text-foreground-muted">
-              Build lasting vocabulary through focused practice and well-timed review.
+              Xây dựng vốn từ bền vững bằng luyện tập tập trung và ôn tập đúng lúc.
             </p>
 
             <ol className="mt-9 max-w-lg border-y border-primary/20">
@@ -61,7 +61,7 @@ export function AuthShell({
                     <CheckIcon className="size-4" />
                   </span>
                   <span className="font-heading text-base font-medium text-foreground">
-                    <span className="sr-only">Step {index + 1}: </span>
+                    <span className="sr-only">Bước {index + 1}: </span>
                     {step}
                   </span>
                 </li>
@@ -70,7 +70,7 @@ export function AuthShell({
           </div>
 
           <p className="relative max-w-md text-sm leading-6 text-foreground-muted">
-            Small, consistent sessions make strong vocabulary.
+            Những buổi học ngắn và đều đặn sẽ tạo nên vốn từ vững chắc.
           </p>
         </section>
 
@@ -78,7 +78,7 @@ export function AuthShell({
           <div className="w-full max-w-[30rem]">
             <Link
               href="/"
-              aria-label="VocaForge home"
+              aria-label="Trang chủ VocaForge"
               className="mb-9 inline-flex rounded-[var(--radius-md)] lg:hidden"
             >
               <BrandMark />

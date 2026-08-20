@@ -57,7 +57,9 @@ export const auth = betterAuth({
   },
 
   emailVerification: {
-    sendOnSignUp: true,
+    // Registration requests delivery through the observable Server Action so the UI
+    // does not claim success when the provider rejects the message.
+    sendOnSignUp: false,
     sendOnSignIn: false,
     autoSignInAfterVerification: false,
     expiresIn: EMAIL_VERIFICATION_EXPIRES_IN_SECONDS,
@@ -81,7 +83,7 @@ export const auth = betterAuth({
       ) {
         throw new APIError("BAD_REQUEST", {
           code: "PASSWORD_REUSE_NOT_ALLOWED",
-          message: "The new password must be different from the current password.",
+          message: "Mật khẩu mới phải khác với mật khẩu hiện tại.",
         });
       }
     }),

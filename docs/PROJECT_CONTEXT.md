@@ -264,8 +264,9 @@ After authentication, continue toward the MVP learning loop:
 
 The initial onboarding foundation is implemented on `/onboarding`: current CEFR level,
 daily vocabulary goal, and active Topic interests are saved atomically before
-`onboardingCompletedAt` is set. Placement testing and later preference/profile features
-remain outside this milestone. See `docs/ONBOARDING.md`.
+`onboardingCompletedAt` is set. Completed learners can update those same values on
+`/settings/learning`. Placement testing and later preference fields remain outside this
+milestone. See `docs/ONBOARDING.md` and `docs/LEARNING_PREFERENCES.md`.
 
 The initial Topic catalog is defined by the Functional Specification as Education,
 Environment, Technology, Health, Work, and Society. A repository bootstrap command is
@@ -278,7 +279,8 @@ Phase 2 and Advanced features should follow only after the core MVP is stable or
 
 The Sprint 3 learner foundation includes onboarding plus L-08 View Profile and L-09 Edit
 Profile. Profile routes reuse the existing authentication/session guards, derive metrics
-from current learning data, and permit only display-name updates. Placement testing,
-IELTS targets, study-time preferences, avatar/email changes, learning-preference editing,
-and the vocabulary-learning/SRS flow remain separate future tasks. See
-`docs/PROFILE.md`.
+from current learning data, and permit only display-name updates. L-116 adds separate
+editing for CEFR level, daily vocabulary goal, and active Topic interests on
+`/settings/learning`. Placement testing, IELTS targets, study-time preferences,
+avatar/email changes, and the vocabulary-learning/SRS flow remain separate future
+tasks. See `docs/PROFILE.md` and `docs/LEARNING_PREFERENCES.md`.

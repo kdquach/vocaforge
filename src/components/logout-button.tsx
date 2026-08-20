@@ -61,7 +61,7 @@ export function LogoutButton({ variant = "default" }: { variant?: "default" | "m
         ) : (
           <LogOutIcon className="size-4" />
         )}
-        <span>{isPending ? "Logging out..." : "Log out"}</span>
+        <span>{isPending ? "Đang đăng xuất..." : "Đăng xuất"}</span>
       </button>
       {errorMessage ? (
         <p

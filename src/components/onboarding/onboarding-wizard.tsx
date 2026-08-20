@@ -68,7 +68,7 @@ export function OnboardingWizard({
     if (!currentCefrLevel) {
       setFieldErrors((current) => ({
         ...current,
-        currentCefrLevel: "Choose your current English level.",
+        currentCefrLevel: "Chọn trình độ tiếng Anh hiện tại của bạn.",
       }));
       requestAnimationFrame(() => document.getElementById("cefr-A1")?.focus());
       return;
@@ -82,7 +82,7 @@ export function OnboardingWizard({
     if (!dailyVocabGoal) {
       setFieldErrors((current) => ({
         ...current,
-        dailyVocabGoal: "Choose a daily vocabulary goal.",
+        dailyVocabGoal: "Chọn mục tiêu từ vựng hằng ngày.",
       }));
       requestAnimationFrame(() => document.getElementById("daily-goal-5")?.focus());
       return;
@@ -112,20 +112,20 @@ export function OnboardingWizard({
     if (topicIds.length === 0) {
       setFieldErrors((current) => ({
         ...current,
-        topicIds: "Choose at least one topic.",
+        topicIds: "Chọn ít nhất một chủ đề.",
       }));
       requestAnimationFrame(() => document.getElementById("topic-0")?.focus());
       return;
     }
 
     if (!currentCefrLevel) {
-      setFieldErrors({ currentCefrLevel: "Choose your current English level." });
+      setFieldErrors({ currentCefrLevel: "Chọn trình độ tiếng Anh hiện tại của bạn." });
       goToStep(1);
       return;
     }
 
     if (!dailyVocabGoal) {
-      setFieldErrors({ dailyVocabGoal: "Choose a daily vocabulary goal." });
+      setFieldErrors({ dailyVocabGoal: "Chọn mục tiêu từ vựng hằng ngày." });
       goToStep(2);
       return;
     }
@@ -157,7 +157,7 @@ export function OnboardingWizard({
       router.replace("/dashboard");
       router.refresh();
     } catch {
-      setFormError("We could not save your preferences right now. Please try again.");
+      setFormError("Hiện chưa thể lưu lựa chọn của bạn. Vui lòng thử lại.");
     } finally {
       submissionStarted.current = false;
       setIsSubmitting(false);
@@ -169,14 +169,14 @@ export function OnboardingWizard({
       <div className="border-b border-border pb-6">
         <div className="flex items-center justify-between gap-4">
           <p className="font-heading text-sm font-semibold text-primary">
-            Step {step} of {TOTAL_STEPS}
+            Bước {step}/{TOTAL_STEPS}
           </p>
-          <p className="text-sm text-foreground-muted">Preferences save at the end</p>
+          <p className="text-sm text-foreground-muted">Các lựa chọn sẽ được lưu ở bước cuối</p>
         </div>
         <div
           className="mt-3 grid grid-cols-3 gap-2"
           role="progressbar"
-          aria-label="Onboarding progress"
+          aria-label="Tiến trình thiết lập"
           aria-valuemin={1}
           aria-valuemax={TOTAL_STEPS}
           aria-valuenow={step}
@@ -207,17 +207,17 @@ export function OnboardingWizard({
       <div className="py-7 sm:py-8">
         {step === 1 ? (
           <fieldset aria-describedby={fieldErrors.currentCefrLevel ? "cefr-error" : undefined}>
-            <legend className="sr-only">Current English level</legend>
+            <legend className="sr-only">Trình độ tiếng Anh hiện tại</legend>
             <h2
               id="onboarding-step-1-heading"
               tabIndex={-1}
               className="font-heading text-2xl font-semibold leading-8 text-foreground focus:outline-none"
             >
-              What is your current English level?
+              Trình độ tiếng Anh hiện tại của bạn là gì?
             </h2>
             <p className="mt-2 max-w-2xl leading-7 text-foreground-muted">
-              Choose the description that best matches what you can do today. There is
-              no placement test in this setup.
+              Chọn mô tả phù hợp nhất với khả năng hiện tại. Bước thiết lập này không có
+              bài kiểm tra xếp lớp.
             </p>
 
             <div className="mt-6 grid gap-3 md:grid-cols-2">
@@ -278,17 +278,17 @@ export function OnboardingWizard({
 
         {step === 2 ? (
           <fieldset aria-describedby={fieldErrors.dailyVocabGoal ? "goal-error" : undefined}>
-            <legend className="sr-only">Daily vocabulary goal</legend>
+            <legend className="sr-only">Mục tiêu từ vựng hằng ngày</legend>
             <h2
               id="onboarding-step-2-heading"
               tabIndex={-1}
               className="font-heading text-2xl font-semibold leading-8 text-foreground focus:outline-none"
             >
-              How many new words fit your day?
+              Bạn muốn học bao nhiêu từ mới mỗi ngày?
             </h2>
             <p className="mt-2 max-w-2xl leading-7 text-foreground-muted">
-              Pick a realistic daily target. Consistency matters more than choosing the
-              largest number.
+              Chọn mục tiêu phù hợp với lịch học của bạn. Duy trì đều đặn quan trọng hơn
+              việc chọn con số lớn nhất.
             </p>
 
             <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -327,7 +327,7 @@ export function OnboardingWizard({
                         {isSelected ? <CheckIcon className="size-5 text-primary" /> : null}
                       </span>
                       <span className="text-sm font-semibold text-foreground-muted">
-                        words per day
+                        từ mỗi ngày
                       </span>
                     </span>
                   </label>
@@ -340,17 +340,17 @@ export function OnboardingWizard({
 
         {step === 3 ? (
           <fieldset aria-describedby={fieldErrors.topicIds ? "topics-error" : undefined}>
-            <legend className="sr-only">Interested topics</legend>
+            <legend className="sr-only">Chủ đề quan tâm</legend>
             <h2
               id="onboarding-step-3-heading"
               tabIndex={-1}
               className="font-heading text-2xl font-semibold leading-8 text-foreground focus:outline-none"
             >
-              What would you like to learn about?
+              Bạn muốn học về chủ đề nào?
             </h2>
             <p className="mt-2 max-w-2xl leading-7 text-foreground-muted">
-              Select one or more topics. These interests will help organize your future
-              learning experience.
+              Chọn một hoặc nhiều chủ đề. Các lựa chọn này sẽ giúp sắp xếp trải nghiệm
+              học tập của bạn trong tương lai.
             </p>
 
             {topics.length > 0 ? (
@@ -408,11 +408,11 @@ export function OnboardingWizard({
                   <BookOpenIcon className="size-6" />
                 </div>
                 <h3 className="mt-4 font-heading text-lg font-semibold text-foreground">
-                  Topics are not available yet
+                  Chưa có chủ đề khả dụng
                 </h3>
                 <p className="mt-2 max-w-2xl leading-6 text-warning-foreground">
-                  You cannot finish setup until at least one active topic is available.
-                  Please try again later.
+                  Bạn chưa thể hoàn tất thiết lập cho đến khi có ít nhất một chủ đề đang
+                  hoạt động. Vui lòng thử lại sau.
                 </p>
               </div>
             )}
@@ -428,7 +428,7 @@ export function OnboardingWizard({
           className="mb-5 flex items-start gap-3 rounded-[var(--radius-md)] border border-success-strong/30 bg-success-soft px-4 py-3 text-sm leading-6 text-success-foreground"
         >
           <CheckIcon className="mt-0.5 size-5 shrink-0" />
-          <span>Your preferences are saved. Opening your dashboard...</span>
+          <span>Đã lưu lựa chọn. Đang mở trang học tập...</span>
         </div>
       ) : null}
 
@@ -440,16 +440,16 @@ export function OnboardingWizard({
             disabled={isSubmitting}
             className="inline-flex min-h-12 items-center justify-center rounded-[var(--radius-md)] border border-border-strong bg-surface px-5 text-base font-semibold text-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] hover:bg-surface-subtle disabled:border-border disabled:bg-surface-subtle disabled:text-foreground-disabled"
           >
-            Back
+            Quay lại
           </button>
         ) : (
           <span aria-hidden="true" />
         )}
 
         {step === 1 ? (
-          <ContinueButton onClick={continueFromLevel} label="Continue to daily goal" />
+          <ContinueButton onClick={continueFromLevel} label="Tiếp tục đến mục tiêu hằng ngày" />
         ) : step === 2 ? (
-          <ContinueButton onClick={continueFromGoal} label="Continue to topics" />
+          <ContinueButton onClick={continueFromGoal} label="Tiếp tục đến chủ đề" />
         ) : (
           <button
             type="submit"
@@ -465,7 +465,7 @@ export function OnboardingWizard({
             ) : (
               <CheckIcon className="size-5" />
             )}
-            <span>{isSubmitting ? "Saving preferences..." : "Finish setup"}</span>
+            <span>{isSubmitting ? "Đang lưu lựa chọn..." : "Hoàn tất thiết lập"}</span>
           </button>
         )}
       </div>

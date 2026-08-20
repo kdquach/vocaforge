@@ -8,8 +8,9 @@ Sprint 3 implements the first learner onboarding flow on `/onboarding`:
 2. Select a daily new-vocabulary goal (`5`, `10`, `15`, or `20`).
 3. Select one or more active Topics loaded from the database.
 
-Placement testing, suggested levels, IELTS targets, daily study time, profile editing,
-and later preference editing are not part of this milestone.
+Placement testing, suggested levels, IELTS targets, daily study time, and profile
+editing are not part of this milestone. Later preference editing is implemented
+separately on `/settings/learning`; see `docs/LEARNING_PREFERENCES.md`.
 
 ## Access and redirects
 

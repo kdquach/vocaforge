@@ -1,0 +1,356 @@
+From 200102f56c33b2ae114c8eb65ad2d35ec99720a9 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Tue, 18 Aug 2026 09:37:04 -0600
+Subject: [PATCH] feat(onboarding): add safe topic bootstrap
+
+---
+ docs/ONBOARDING.md                |  25 ++++
+ docs/PROJECT_CONTEXT.md           |   5 +
+ package.json                      |   4 +-
+ scripts/bootstrap-topics.mjs      | 203 ++++++++++++++++++++++++++++++
+ scripts/bootstrap-topics.test.mjs |  59 +++++++++
+ 5 files changed, 295 insertions(+), 1 deletion(-)
+ create mode 100644 scripts/bootstrap-topics.mjs
+ create mode 100644 scripts/bootstrap-topics.test.mjs
+
+diff --git a/docs/ONBOARDING.md b/docs/ONBOARDING.md
+index e936318..618f51d 100644
+--- a/docs/ONBOARDING.md
++++ b/docs/ONBOARDING.md
+@@ -48,3 +48,28 @@ prefilled. They are marked complete only after confirming the final step.
+ Only active Topics are shown. If none exist, the final step explains that setup cannot
+ yet be completed and disables the completion action. This milestone does not create or
+ seed fake production Topics.
++
++## Initial Topic catalog
++
++The Functional Specification identifies six initial public Topic groups: Education,
++Environment, Technology, Health, Work, and Society. Their stable slugs use the lowercase
++English names. No official descriptions or images are defined, so bootstrap data leaves
++those optional fields empty rather than inventing production copy.
++
++The repository provides an idempotent, non-destructive bootstrap command. It runs as a
++dry run by default:
++
++```text
++npm run topics:bootstrap
++```
++
++After reviewing the plan, an authorized operator may explicitly apply it:
++
++```text
++npm run topics:bootstrap -- --apply
++```
++
++The command creates only missing approved Topics. It never deletes, renames, edits, or
++reactivates existing Topics. A name/slug mismatch is reported as a conflict and stops
++the apply operation atomically. Production apply remains an explicit deployment
++operation and must not be run as part of a normal application build.
+diff --git a/docs/PROJECT_CONTEXT.md b/docs/PROJECT_CONTEXT.md
+index eeffb2b..820a98c 100644
+--- a/docs/PROJECT_CONTEXT.md
++++ b/docs/PROJECT_CONTEXT.md
+@@ -267,6 +267,11 @@ daily vocabulary goal, and active Topic interests are saved atomically before
+ `onboardingCompletedAt` is set. Placement testing and later preference/profile features
+ remain outside this milestone. See `docs/ONBOARDING.md`.
+ 
++The initial Topic catalog is defined by the Functional Specification as Education,
++Environment, Technology, Health, Work, and Society. A repository bootstrap command is
++available in dry-run and explicit apply modes; it is non-destructive and is not part of
++the production build.
++
+ Phase 2 and Advanced features should follow only after the core MVP is stable or when explicitly prioritized.
+ 
+ ## 11. Current Task Boundary
+diff --git a/package.json b/package.json
+index 63f0729..874ddc1 100644
+--- a/package.json
++++ b/package.json
+@@ -6,7 +6,9 @@
+     "dev": "next dev",
+     "build": "prisma generate && next build",
+     "start": "next start",
+-    "lint": "eslint"
++    "lint": "eslint",
++    "topics:bootstrap": "node scripts/bootstrap-topics.mjs",
++    "test:topic-bootstrap": "node --test scripts/bootstrap-topics.test.mjs"
+   },
+   "dependencies": {
+     "@better-auth/prisma-adapter": "^1.6.26",
+diff --git a/scripts/bootstrap-topics.mjs b/scripts/bootstrap-topics.mjs
+new file mode 100644
+index 0000000..6c55e8f
+--- /dev/null
++++ b/scripts/bootstrap-topics.mjs
+@@ -0,0 +1,203 @@
++import "dotenv/config";
++
++import { randomUUID } from "node:crypto";
++import { fileURLToPath } from "node:url";
++import path from "node:path";
++
++import pg from "pg";
++
++const { Pool } = pg;
++
++export const INITIAL_TOPICS = Object.freeze([
++  Object.freeze({ name: "Education", slug: "education" }),
++  Object.freeze({ name: "Environment", slug: "environment" }),
++  Object.freeze({ name: "Technology", slug: "technology" }),
++  Object.freeze({ name: "Health", slug: "health" }),
++  Object.freeze({ name: "Work", slug: "work" }),
++  Object.freeze({ name: "Society", slug: "society" }),
++]);
++
++export function buildTopicBootstrapPlan(existingTopics, catalog = INITIAL_TOPICS) {
++  return catalog.map((topic) => {
++    const matchingTopics = existingTopics.filter(
++      (existingTopic) =>
++        existingTopic.name === topic.name || existingTopic.slug === topic.slug,
++    );
++    const exactMatch = matchingTopics.find(
++      (existingTopic) =>
++        existingTopic.name === topic.name && existingTopic.slug === topic.slug,
++    );
++
++    if (exactMatch) {
++      return {
++        ...topic,
++        action: exactMatch.isActive ? "unchanged" : "inactive",
++      };
++    }
++
++    if (matchingTopics.length > 0) {
++      return {
++        ...topic,
++        action: "conflict",
++      };
++    }
++
++    return {
++      ...topic,
++      action: "create",
++    };
++  });
++}
++
++function summarizePlan(plan) {
++  return plan.reduce(
++    (summary, item) => {
++      summary[item.action] += 1;
++      return summary;
++    },
++    { unchanged: 0, inactive: 0, create: 0, conflict: 0 },
++  );
++}
++
++function printPlan(plan, mode) {
++  const summary = summarizePlan(plan);
++
++  console.log(`Topic bootstrap mode: ${mode}`);
++  console.table(
++    plan.map(({ name, slug, action }) => ({ name, slug, action })),
++  );
++  console.log(
++    `Summary: ${summary.unchanged} unchanged, ${summary.inactive} inactive, ${summary.create} to create, ${summary.conflict} conflicts.`,
++  );
++
++  if (summary.inactive > 0) {
++    console.log(
++      "Inactive Topics are preserved and will not be reactivated automatically.",
++    );
++  }
++}
++
++async function findCatalogTopics(client, { lock = false } = {}) {
++  const names = INITIAL_TOPICS.map(({ name }) => name);
++  const slugs = INITIAL_TOPICS.map(({ slug }) => slug);
++  const lockClause = lock ? " FOR UPDATE" : "";
++  const result = await client.query(
++    `SELECT name, slug, is_active AS "isActive"
++       FROM topics
++      WHERE name = ANY($1::text[]) OR slug = ANY($2::text[])${lockClause}`,
++    [names, slugs],
++  );
++
++  return result.rows;
++}
++
++async function applyPlan(client) {
++  await client.query("BEGIN");
++
++  try {
++    const currentTopics = await findCatalogTopics(client, { lock: true });
++    const plan = buildTopicBootstrapPlan(currentTopics);
++    const conflicts = plan.filter(({ action }) => action === "conflict");
++
++    if (conflicts.length > 0) {
++      throw new Error(
++        "A Topic already uses one of the approved names or slugs with a different mapping.",
++      );
++    }
++
++    for (const topic of plan.filter(({ action }) => action === "create")) {
++      await client.query(
++        `INSERT INTO topics
++          (id, name, slug, description, image_url, is_active, created_by_user_id, created_at, updated_at)
++         VALUES ($1::uuid, $2, $3, NULL, NULL, TRUE, NULL, NOW(), NOW())
++         ON CONFLICT DO NOTHING`,
++        [randomUUID(), topic.name, topic.slug],
++      );
++    }
++
++    const finalTopics = await findCatalogTopics(client, { lock: true });
++    const finalPlan = buildTopicBootstrapPlan(finalTopics);
++
++    if (
++      finalPlan.some(
++        ({ action }) => action === "create" || action === "conflict",
++      )
++    ) {
++      throw new Error("The approved Topic catalog could not be applied atomically.");
++    }
++
++    await client.query("COMMIT");
++    return finalPlan;
++  } catch (error) {
++    await client.query("ROLLBACK");
++    throw error;
++  }
++}
++
++async function main() {
++  const args = process.argv.slice(2);
++  const unknownArgs = args.filter((arg) => arg !== "--apply");
++
++  if (unknownArgs.length > 0) {
++    console.error("Usage: npm run topics:bootstrap [-- --apply]");
++    process.exitCode = 1;
++    return;
++  }
++
++  const connectionString = process.env.DATABASE_URL;
++
++  if (!connectionString) {
++    console.error("DATABASE_URL is required to inspect or bootstrap Topics.");
++    process.exitCode = 1;
++    return;
++  }
++
++  const shouldApply = args.includes("--apply");
++  const pool = new Pool({ connectionString, max: 1 });
++  let client;
++
++  try {
++    client = await pool.connect();
++
++    if (!shouldApply) {
++      const existingTopics = await findCatalogTopics(client);
++      printPlan(buildTopicBootstrapPlan(existingTopics), "dry-run");
++      console.log("No database changes were made.");
++      return;
++    }
++
++    const initialTopics = await findCatalogTopics(client);
++    const initialPlan = buildTopicBootstrapPlan(initialTopics);
++    printPlan(initialPlan, "apply preview");
++
++    if (initialPlan.some(({ action }) => action === "conflict")) {
++      console.error("Apply stopped. Resolve Topic name/slug conflicts first.");
++      process.exitCode = 1;
++      return;
++    }
++
++    const finalPlan = await applyPlan(client);
++    const createdCount = initialPlan.filter(
++      ({ action }) => action === "create",
++    ).length;
++
++    printPlan(finalPlan, "apply result");
++    console.log(`Topic bootstrap completed. ${createdCount} Topics were created.`);
++  } catch {
++    console.error(
++      "Topic bootstrap could not complete. No connection details or internal database errors were logged.",
++    );
++    process.exitCode = 1;
++  } finally {
++    client?.release();
++    await pool.end();
++  }
++}
++
++const isDirectExecution =
++  process.argv[1] &&
++  fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
++
++if (isDirectExecution) {
++  await main();
++}
+diff --git a/scripts/bootstrap-topics.test.mjs b/scripts/bootstrap-topics.test.mjs
+new file mode 100644
+index 0000000..50624aa
+--- /dev/null
++++ b/scripts/bootstrap-topics.test.mjs
+@@ -0,0 +1,59 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++
++import {
++  INITIAL_TOPICS,
++  buildTopicBootstrapPlan,
++} from "./bootstrap-topics.mjs";
++
++test("plans all approved Topics for creation when the database is empty", () => {
++  const plan = buildTopicBootstrapPlan([]);
++
++  assert.equal(plan.length, INITIAL_TOPICS.length);
++  assert.ok(plan.every(({ action }) => action === "create"));
++});
++
++test("treats an exact active catalog as idempotent", () => {
++  const existingTopics = INITIAL_TOPICS.map((topic) => ({
++    ...topic,
++    isActive: true,
++  }));
++  const plan = buildTopicBootstrapPlan(existingTopics);
++
++  assert.ok(plan.every(({ action }) => action === "unchanged"));
++});
++
++test("preserves inactive Topics without reactivating them", () => {
++  const [firstTopic] = INITIAL_TOPICS;
++  const plan = buildTopicBootstrapPlan([
++    { ...firstTopic, isActive: false },
++  ]);
++
++  assert.equal(plan[0].action, "inactive");
++});
++
++test("detects a matching slug with a conflicting name", () => {
++  const [firstTopic] = INITIAL_TOPICS;
++  const plan = buildTopicBootstrapPlan([
++    {
++      name: "Different name",
++      slug: firstTopic.slug,
++      isActive: true,
++    },
++  ]);
++
++  assert.equal(plan[0].action, "conflict");
++});
++
++test("detects a matching name with a conflicting slug", () => {
++  const [firstTopic] = INITIAL_TOPICS;
++  const plan = buildTopicBootstrapPlan([
++    {
++      name: firstTopic.name,
++      slug: "different-slug",
++      isActive: true,
++    },
++  ]);
++
++  assert.equal(plan[0].action, "conflict");
++});
+-- 
+2.51.1
+

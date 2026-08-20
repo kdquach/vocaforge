@@ -14,17 +14,17 @@ export default async function ForgotPasswordPage() {
 
   return (
     <AuthShell
-      eyebrow="Account recovery"
-      title="Reset your password"
-      description="Enter your email and we will send secure instructions if the account can be recovered."
+      eyebrow="Khôi phục tài khoản"
+      title="Đặt lại mật khẩu"
+      description="Nhập email của bạn. Nếu tài khoản có thể được khôi phục, chúng tôi sẽ gửi hướng dẫn bảo mật."
       footer={
         <>
-          Remembered your password?{" "}
+          Bạn đã nhớ mật khẩu?{" "}
           <Link
             href="/login"
             className="rounded-[var(--radius-xs)] font-semibold text-primary underline-offset-4 hover:underline"
           >
-            Back to login
+            Quay lại đăng nhập
           </Link>
         </>
       }

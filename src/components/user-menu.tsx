@@ -64,13 +64,13 @@ export function UserMenu({ name, image }: { name: string; image: string | null }
             {name}
           </span>
           <span className="hidden text-xs leading-4 text-foreground-muted sm:block">
-            Learner account
+            Tài khoản học viên
           </span>
         </span>
         <ChevronDownIcon
           className={`size-4 shrink-0 text-foreground-muted transition-transform duration-[var(--motion-fast)] ${isOpen ? "rotate-180" : ""}`}
         />
-        <span className="sr-only">{isOpen ? "Close" : "Open"} account menu</span>
+        <span className="sr-only">{isOpen ? "Đóng" : "Mở"} menu tài khoản</span>
       </button>
 
       {isOpen ? (
@@ -79,16 +79,16 @@ export function UserMenu({ name, image }: { name: string; image: string | null }
           className="absolute right-0 top-[calc(100%+0.5rem)] z-[var(--z-dropdown)] w-64 rounded-[var(--radius-lg)] border border-border bg-surface-elevated p-2 shadow-[var(--shadow-md)]"
         >
           <p className="truncate px-3 pb-2 pt-1 text-xs font-semibold text-foreground-muted">
-            Signed in as {name}
+            Đang đăng nhập với tên {name}
           </p>
-          <nav aria-label="Account actions" className="border-t border-border pt-2">
+          <nav aria-label="Thao tác tài khoản" className="border-t border-border pt-2">
             <Link
               href="/profile"
               onClick={() => setIsOpen(false)}
               className="flex min-h-11 items-center gap-3 rounded-[var(--radius-sm)] px-3 text-sm font-semibold text-foreground transition-colors duration-[var(--motion-fast)] hover:bg-primary-soft hover:text-primary"
             >
               <UserIcon className="size-5" />
-              View profile
+              Trang cá nhân
             </Link>
             <div className="mt-1 border-t border-border pt-1">
               <LogoutButton variant="menu" />

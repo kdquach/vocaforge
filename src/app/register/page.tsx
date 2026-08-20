@@ -14,17 +14,17 @@ export default async function RegisterPage() {
 
   return (
     <AuthShell
-      eyebrow="Start your journey"
-      title="Create your account"
-      description="Set up your learner profile and start building vocabulary that lasts."
+      eyebrow="Bắt đầu hành trình"
+      title="Tạo tài khoản"
+      description="Thiết lập hồ sơ học tập và bắt đầu xây dựng vốn từ bền vững."
       footer={
         <>
-          Already have an account?{" "}
+          Bạn đã có tài khoản?{" "}
           <Link
             href="/login"
             className="rounded-[var(--radius-xs)] font-semibold text-primary underline-offset-4 hover:underline"
           >
-            Log in
+            Đăng nhập
           </Link>
         </>
       }

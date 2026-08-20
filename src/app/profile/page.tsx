@@ -20,11 +20,11 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/server-auth";
 
 export const metadata: Metadata = {
-  title: "Profile",
-  description: "View your VocaForge learner profile and learning summary.",
+  title: "Trang cá nhân",
+  description: "Xem hồ sơ học viên và tổng quan học tập trên VocaForge.",
 };
 
-const numberFormatter = new Intl.NumberFormat("en-US");
+const numberFormatter = new Intl.NumberFormat("vi-VN");
 
 export default async function ProfilePage() {
   const { session, user } = await getSessionUser();
@@ -111,7 +111,7 @@ export default async function ProfilePage() {
             <ProfileAvatar name={user.name} image={user.image} />
             <div className="min-w-0">
               <p className="font-heading text-sm font-semibold text-primary">
-                Learner profile
+                Hồ sơ học viên
               </p>
               <h1 className="mt-2 break-words text-3xl font-bold leading-10 tracking-[-0.03em] text-foreground sm:text-4xl sm:leading-[3rem]">
                 {user.name}
@@ -123,7 +123,7 @@ export default async function ProfilePage() {
                 <span className="grid size-6 place-items-center rounded-[var(--radius-full)] bg-success-soft">
                   <ShieldCheckIcon className="size-4" />
                 </span>
-                Email verified
+                Email đã xác minh
               </p>
             </div>
           </div>
@@ -133,7 +133,7 @@ export default async function ProfilePage() {
             className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-primary px-5 text-base font-semibold text-primary-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] hover:bg-primary-hover"
           >
             <PencilIcon className="size-5" />
-            Edit profile
+            Chỉnh sửa hồ sơ
           </Link>
         </section>
 
@@ -147,12 +147,12 @@ export default async function ProfilePage() {
                 <BookOpenIcon className="size-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-primary">Learning record</p>
+                <p className="text-sm font-semibold text-primary">Kết quả học tập</p>
                 <h2
                   id="learning-summary-heading"
                   className="font-heading text-2xl font-semibold text-foreground"
                 >
-                  Your learning summary
+                  Tổng quan học tập
                 </h2>
               </div>
             </div>
@@ -160,31 +160,31 @@ export default async function ProfilePage() {
             <dl className="mt-6 grid overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface sm:grid-cols-3">
               <Metric
                 icon={<BookOpenIcon className="size-5" />}
-                label="Total learned"
+                label="Tổng từ đã học"
                 value={numberFormatter.format(totalLearned)}
-                context="Learning, reviewing, and mastered words"
+                context="Các từ đang học, đang ôn và đã thành thạo"
               />
               <Metric
                 icon={<FlameIcon className="size-5" />}
-                label="Current streak"
+                label="Chuỗi ngày hiện tại"
                 value={numberFormatter.format(currentStreak)}
-                suffix={currentStreak === 1 ? "day" : "days"}
-                context="Consecutive completed daily goals"
+                suffix="ngày"
+                context="Số ngày liên tiếp hoàn thành mục tiêu"
               />
               <Metric
                 icon={<BoltIcon className="size-5" />}
-                label="Total XP"
+                label="Tổng XP"
                 value={numberFormatter.format(xp)}
-                context="Sum of recorded XP transactions"
+                context="Tổng điểm XP đã được ghi nhận"
               />
             </dl>
 
             {!hasLearningActivity ? (
               <div className="mt-4 rounded-[var(--radius-md)] border border-border bg-surface-subtle px-5 py-4">
-                <p className="font-semibold text-foreground">No learning activity yet</p>
+                <p className="font-semibold text-foreground">Chưa có hoạt động học tập</p>
                 <p className="mt-1 text-sm leading-6 text-foreground-muted">
-                  Your totals will update from real learning records after you begin
-                  studying. Viewing this page does not create activity.
+                  Các số liệu sẽ được cập nhật từ hoạt động học thực tế sau khi bạn bắt
+                  đầu học. Việc xem trang này không tạo hoạt động mới.
                 </p>
               </div>
             ) : null}
@@ -201,30 +201,30 @@ export default async function ProfilePage() {
               id="preferences-heading"
               className="mt-5 font-heading text-xl font-semibold text-foreground"
             >
-              Learning preferences
+              Lựa chọn học tập
             </h2>
             <dl className="mt-5 divide-y divide-border">
               <div className="flex items-center justify-between gap-4 py-4 first:pt-0">
                 <dt className="text-sm font-semibold text-foreground-muted">
-                  Current level
+                  Trình độ hiện tại
                 </dt>
                 <dd className="rounded-[var(--radius-xs)] border border-primary/30 bg-primary-soft px-2.5 py-1 font-heading text-sm font-bold text-primary">
-                  {preference?.currentCefrLevel ?? "Not set"}
+                  {preference?.currentCefrLevel ?? "Chưa thiết lập"}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4 py-4 last:pb-0">
                 <dt className="text-sm font-semibold text-foreground-muted">
-                  Daily goal
+                  Mục tiêu hằng ngày
                 </dt>
                 <dd className="font-semibold tabular-nums text-foreground">
-                  {preference ? `${preference.dailyVocabGoal} words` : "Not set"}
+                  {preference ? `${preference.dailyVocabGoal} từ` : "Chưa thiết lập"}
                 </dd>
               </div>
             </dl>
 
             <div className="mt-6 border-t border-border pt-5">
               <h3 className="text-sm font-semibold text-foreground-muted">
-                Interested topics
+                Chủ đề quan tâm
               </h3>
               {interestedTopics.length > 0 ? (
                 <ul className="mt-3 flex flex-wrap gap-2">
@@ -239,10 +239,18 @@ export default async function ProfilePage() {
                 </ul>
               ) : (
                 <p className="mt-2 text-sm leading-6 text-foreground-muted">
-                  No active interested topics are currently available.
+                  Hiện không có chủ đề quan tâm nào đang hoạt động.
                 </p>
               )}
             </div>
+
+            <Link
+              href="/settings/learning"
+              className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-border-strong bg-surface px-4 text-sm font-semibold text-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] hover:bg-surface-subtle"
+            >
+              <TargetIcon className="size-4" />
+              Chỉnh sửa lựa chọn học tập
+            </Link>
           </aside>
         </div>
 
@@ -254,7 +262,7 @@ export default async function ProfilePage() {
             id="account-actions-heading"
             className="font-heading text-xl font-semibold text-foreground"
           >
-            Account settings
+            Cài đặt tài khoản
           </h2>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link
@@ -262,20 +270,20 @@ export default async function ProfilePage() {
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-md)] border border-border-strong bg-surface px-4 text-sm font-semibold text-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] hover:bg-surface-subtle"
             >
               <PencilIcon className="size-4" />
-              Edit display name
+              Sửa tên hiển thị
             </Link>
             <Link
               href="/settings/security"
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-md)] border border-border-strong bg-surface px-4 text-sm font-semibold text-foreground shadow-[var(--shadow-xs)] transition-colors duration-[var(--motion-fast)] hover:bg-surface-subtle"
             >
               <ShieldCheckIcon className="size-4" />
-              Change password
+              Đổi mật khẩu
             </Link>
             <Link
               href="/dashboard"
               className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-md)] px-4 text-sm font-semibold text-primary transition-colors duration-[var(--motion-fast)] hover:bg-primary-soft"
             >
-              Back to Dashboard
+              Quay lại trang học tập
             </Link>
           </div>
         </section>

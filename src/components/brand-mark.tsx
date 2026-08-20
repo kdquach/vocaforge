@@ -1,4 +1,4 @@
-export function BrandMark() {
+export function BrandMark({ compactOnMobile = false }: { compactOnMobile?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5 text-foreground">
       <span
@@ -7,7 +7,9 @@ export function BrandMark() {
       >
         V
       </span>
-      <span className="font-heading text-lg font-semibold tracking-[-0.02em]">
+      <span
+        className={`font-heading text-lg font-semibold tracking-[-0.02em] ${compactOnMobile ? "hidden min-[360px]:inline" : ""}`}
+      >
         VocaForge
       </span>
     </span>

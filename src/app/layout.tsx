@@ -20,18 +20,18 @@ export const metadata: Metadata = {
     template: "%s | VocaForge",
   },
   description:
-    "Build lasting English vocabulary with deliberate practice and spaced review.",
+    "Xây dựng vốn từ vựng tiếng Anh bền vững bằng luyện tập có chủ đích và ôn tập ngắt quãng.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="vi"
       className={`${lexend.variable} ${sourceSans.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <a href="#main-content" className="skip-link">
-          Skip to main content
+          Chuyển đến nội dung chính
         </a>
         {children}
       </body>

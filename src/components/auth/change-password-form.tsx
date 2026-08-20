@@ -92,7 +92,7 @@ export function ChangePasswordForm() {
 
         if (code === "INVALID_PASSWORD") {
           const nextFieldErrors = {
-            currentPassword: "Your current password is incorrect.",
+            currentPassword: "Mật khẩu hiện tại không chính xác.",
           } satisfies FieldErrors<ChangePasswordField>;
           setErrors(nextFieldErrors);
           focusFirstInvalid(nextFieldErrors);
@@ -102,7 +102,7 @@ export function ChangePasswordForm() {
         if (code === "PASSWORD_REUSE_NOT_ALLOWED") {
           const nextFieldErrors = {
             newPassword:
-              "Choose a new password that is different from your current password.",
+              "Hãy chọn mật khẩu mới khác với mật khẩu hiện tại.",
           } satisfies FieldErrors<ChangePasswordField>;
           setErrors(nextFieldErrors);
           focusFirstInvalid(nextFieldErrors);
@@ -117,7 +117,7 @@ export function ChangePasswordForm() {
       setFormVersion((current) => current + 1);
       setErrors({});
       setSuccessMessage(
-        "Password changed. Your other sessions were signed out, and this session remains active.",
+        "Đã đổi mật khẩu. Các phiên đăng nhập khác đã bị đăng xuất và phiên này vẫn hoạt động.",
       );
       router.refresh();
     } catch (error: unknown) {
@@ -152,8 +152,8 @@ export function ChangePasswordForm() {
       <PasswordField
         id="current-password"
         name="currentPassword"
-        label="Current password"
-        placeholder="Enter your current password"
+        label="Mật khẩu hiện tại"
+        placeholder="Nhập mật khẩu hiện tại"
         autoComplete="current-password"
         maxLength={AUTH_LIMITS.passwordMax}
         required
@@ -164,22 +164,22 @@ export function ChangePasswordForm() {
       <PasswordField
         id="new-password"
         name="newPassword"
-        label="New password"
-        placeholder="Create a new password"
+        label="Mật khẩu mới"
+        placeholder="Tạo mật khẩu mới"
         autoComplete="new-password"
         minLength={AUTH_LIMITS.passwordMin}
         maxLength={AUTH_LIMITS.passwordMax}
         required
         disabled={isSubmitting}
         error={errors.newPassword}
-        hint={`${AUTH_LIMITS.passwordMin}-${AUTH_LIMITS.passwordMax} characters and different from your current password.`}
+        hint={`Từ ${AUTH_LIMITS.passwordMin} đến ${AUTH_LIMITS.passwordMax} ký tự và khác mật khẩu hiện tại.`}
       />
 
       <PasswordField
         id="confirm-new-password"
         name="confirmPassword"
-        label="Confirm new password"
-        placeholder="Enter your new password again"
+        label="Xác nhận mật khẩu mới"
+        placeholder="Nhập lại mật khẩu mới"
         autoComplete="new-password"
         minLength={AUTH_LIMITS.passwordMin}
         maxLength={AUTH_LIMITS.passwordMax}
@@ -190,8 +190,8 @@ export function ChangePasswordForm() {
 
       <SubmitButton
         pending={isSubmitting}
-        idleLabel="Change password"
-        pendingLabel="Changing password..."
+        idleLabel="Đổi mật khẩu"
+        pendingLabel="Đang đổi mật khẩu..."
       />
     </form>
   );

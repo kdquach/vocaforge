@@ -24,7 +24,7 @@ export type DisplayNameValidationResult =
 
 export function validateDisplayName(value: unknown): DisplayNameValidationResult {
   if (typeof value !== "string") {
-    return { success: false, error: "Enter your display name." };
+    return { success: false, error: "Nhập tên hiển thị của bạn." };
   }
 
   const name = value.trim();
@@ -32,14 +32,14 @@ export function validateDisplayName(value: unknown): DisplayNameValidationResult
   if (name.length < AUTH_LIMITS.nameMin) {
     return {
       success: false,
-      error: `Use at least ${AUTH_LIMITS.nameMin} characters for your name.`,
+      error: `Tên phải có ít nhất ${AUTH_LIMITS.nameMin} ký tự.`,
     };
   }
 
   if (name.length > AUTH_LIMITS.nameMax) {
     return {
       success: false,
-      error: `Use no more than ${AUTH_LIMITS.nameMax} characters for your name.`,
+      error: `Tên không được vượt quá ${AUTH_LIMITS.nameMax} ký tự.`,
     };
   }
 
@@ -54,14 +54,14 @@ export function validateEmailAddress(email: string) {
   const normalizedEmail = normalizeEmail(email);
 
   if (!normalizedEmail) {
-    return "Enter your email address.";
+    return "Nhập địa chỉ email của bạn.";
   }
 
   if (
     normalizedEmail.length > AUTH_LIMITS.emailMax ||
     !EMAIL_PATTERN.test(normalizedEmail)
   ) {
-    return "Enter a valid email address.";
+    return "Nhập địa chỉ email hợp lệ.";
   }
 
   return undefined;
@@ -79,9 +79,9 @@ export function validateLogin(values: {
   }
 
   if (!values.password) {
-    errors.password = "Enter your password.";
+    errors.password = "Nhập mật khẩu của bạn.";
   } else if (values.password.length > AUTH_LIMITS.passwordMax) {
-    errors.password = "That password is too long.";
+    errors.password = "Mật khẩu quá dài.";
   }
 
   return errors;
@@ -106,15 +106,15 @@ export function validateRegistration(values: {
   }
 
   if (values.password.length < AUTH_LIMITS.passwordMin) {
-    errors.password = `Use at least ${AUTH_LIMITS.passwordMin} characters for your password.`;
+    errors.password = `Mật khẩu phải có ít nhất ${AUTH_LIMITS.passwordMin} ký tự.`;
   } else if (values.password.length > AUTH_LIMITS.passwordMax) {
-    errors.password = `Keep your password under ${AUTH_LIMITS.passwordMax} characters.`;
+    errors.password = `Mật khẩu không được vượt quá ${AUTH_LIMITS.passwordMax} ký tự.`;
   }
 
   if (!values.confirmPassword) {
-    errors.confirmPassword = "Confirm your password.";
+    errors.confirmPassword = "Xác nhận mật khẩu của bạn.";
   } else if (values.password !== values.confirmPassword) {
-    errors.confirmPassword = "The passwords do not match.";
+    errors.confirmPassword = "Mật khẩu xác nhận không khớp.";
   }
 
   return errors;
@@ -127,15 +127,15 @@ export function validatePasswordReset(values: {
   const errors: FieldErrors<ResetPasswordField> = {};
 
   if (values.password.length < AUTH_LIMITS.passwordMin) {
-    errors.password = `Use at least ${AUTH_LIMITS.passwordMin} characters for your password.`;
+    errors.password = `Mật khẩu phải có ít nhất ${AUTH_LIMITS.passwordMin} ký tự.`;
   } else if (values.password.length > AUTH_LIMITS.passwordMax) {
-    errors.password = `Keep your password under ${AUTH_LIMITS.passwordMax} characters.`;
+    errors.password = `Mật khẩu không được vượt quá ${AUTH_LIMITS.passwordMax} ký tự.`;
   }
 
   if (!values.confirmPassword) {
-    errors.confirmPassword = "Confirm your new password.";
+    errors.confirmPassword = "Xác nhận mật khẩu mới của bạn.";
   } else if (values.password !== values.confirmPassword) {
-    errors.confirmPassword = "The passwords do not match.";
+    errors.confirmPassword = "Mật khẩu xác nhận không khớp.";
   }
 
   return errors;
@@ -149,26 +149,26 @@ export function validatePasswordChange(values: {
   const errors: FieldErrors<ChangePasswordField> = {};
 
   if (!values.currentPassword) {
-    errors.currentPassword = "Enter your current password.";
+    errors.currentPassword = "Nhập mật khẩu hiện tại của bạn.";
   } else if (values.currentPassword.length > AUTH_LIMITS.passwordMax) {
-    errors.currentPassword = "That password is too long.";
+    errors.currentPassword = "Mật khẩu hiện tại quá dài.";
   }
 
   if (values.newPassword.length < AUTH_LIMITS.passwordMin) {
-    errors.newPassword = `Use at least ${AUTH_LIMITS.passwordMin} characters for your new password.`;
+    errors.newPassword = `Mật khẩu mới phải có ít nhất ${AUTH_LIMITS.passwordMin} ký tự.`;
   } else if (values.newPassword.length > AUTH_LIMITS.passwordMax) {
-    errors.newPassword = `Keep your new password under ${AUTH_LIMITS.passwordMax} characters.`;
+    errors.newPassword = `Mật khẩu mới không được vượt quá ${AUTH_LIMITS.passwordMax} ký tự.`;
   } else if (
     values.currentPassword &&
     values.newPassword === values.currentPassword
   ) {
-    errors.newPassword = "Choose a new password that is different from your current password.";
+    errors.newPassword = "Hãy chọn mật khẩu mới khác với mật khẩu hiện tại.";
   }
 
   if (!values.confirmPassword) {
-    errors.confirmPassword = "Confirm your new password.";
+    errors.confirmPassword = "Xác nhận mật khẩu mới của bạn.";
   } else if (values.newPassword !== values.confirmPassword) {
-    errors.confirmPassword = "The passwords do not match.";
+    errors.confirmPassword = "Mật khẩu xác nhận không khớp.";
   }
 
   return errors;
@@ -194,26 +194,26 @@ export function getAuthErrorMessage(
 
   switch (code) {
     case "INVALID_EMAIL":
-      return "Enter a valid email address.";
+      return "Nhập địa chỉ email hợp lệ.";
     case "INVALID_EMAIL_OR_PASSWORD":
-      return "The email or password is incorrect.";
+      return "Email hoặc mật khẩu không chính xác.";
     case "PASSWORD_TOO_SHORT":
-      return `Your password must be at least ${AUTH_LIMITS.passwordMin} characters.`;
+      return `Mật khẩu phải có ít nhất ${AUTH_LIMITS.passwordMin} ký tự.`;
     case "PASSWORD_TOO_LONG":
-      return `Your password must be no more than ${AUTH_LIMITS.passwordMax} characters.`;
+      return `Mật khẩu không được vượt quá ${AUTH_LIMITS.passwordMax} ký tự.`;
     case "USER_ALREADY_EXISTS":
     case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
-      return "An account with this email already exists. Try logging in instead.";
+      return "Email này đã được đăng ký. Hãy thử đăng nhập.";
     default:
       if (action === "login") {
-        return "We could not log you in. Check your details and try again.";
+        return "Không thể đăng nhập. Hãy kiểm tra thông tin và thử lại.";
       }
 
       if (action === "register") {
-        return "We could not create your account. Please try again.";
+        return "Không thể tạo tài khoản. Vui lòng thử lại.";
       }
 
-      return "We could not log you out. Please try again.";
+      return "Không thể đăng xuất. Vui lòng thử lại.";
   }
 }
 
@@ -229,25 +229,25 @@ export function getAuthErrorCode(error: unknown) {
 export function getPasswordResetErrorMessage(error: unknown) {
   switch (getAuthErrorCode(error)) {
     case "INVALID_TOKEN":
-      return "This reset link is invalid, expired, or has already been used.";
+      return "Liên kết đặt lại không hợp lệ, đã hết hạn hoặc đã được sử dụng.";
     case "PASSWORD_TOO_SHORT":
-      return `Your password must be at least ${AUTH_LIMITS.passwordMin} characters.`;
+      return `Mật khẩu phải có ít nhất ${AUTH_LIMITS.passwordMin} ký tự.`;
     case "PASSWORD_TOO_LONG":
-      return `Your password must be no more than ${AUTH_LIMITS.passwordMax} characters.`;
+      return `Mật khẩu không được vượt quá ${AUTH_LIMITS.passwordMax} ký tự.`;
     default:
-      return "We could not reset your password. Request a new link and try again.";
+      return "Không thể đặt lại mật khẩu. Hãy yêu cầu liên kết mới và thử lại.";
   }
 }
 
 export function getChangePasswordErrorMessage(error: unknown) {
   switch (getAuthErrorCode(error)) {
     case "CREDENTIAL_ACCOUNT_NOT_FOUND":
-      return "This account does not have an email and password credential to update.";
+      return "Tài khoản này không có thông tin đăng nhập bằng email và mật khẩu để cập nhật.";
     case "PASSWORD_TOO_SHORT":
-      return `Your new password must be at least ${AUTH_LIMITS.passwordMin} characters.`;
+      return `Mật khẩu mới phải có ít nhất ${AUTH_LIMITS.passwordMin} ký tự.`;
     case "PASSWORD_TOO_LONG":
-      return `Your new password must be no more than ${AUTH_LIMITS.passwordMax} characters.`;
+      return `Mật khẩu mới không được vượt quá ${AUTH_LIMITS.passwordMax} ký tự.`;
     default:
-      return "We could not change your password. Check your connection and try again.";
+      return "Không thể đổi mật khẩu. Hãy kiểm tra kết nối và thử lại.";
   }
 }

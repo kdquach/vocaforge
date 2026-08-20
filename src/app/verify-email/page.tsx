@@ -11,6 +11,7 @@ type VerifyEmailPageProps = {
     email?: string | string[];
     token?: string | string[];
     sent?: string | string[];
+    delivery?: string | string[];
   }>;
 };
 
@@ -51,17 +52,17 @@ export default async function VerifyEmailPage({ searchParams }: VerifyEmailPageP
 
   return (
     <AuthShell
-      eyebrow="Account security"
-      title="Verify your email"
-      description="Confirm your address before entering your protected learning workspace."
+      eyebrow="Bảo mật tài khoản"
+      title="Xác minh email"
+      description="Xác nhận địa chỉ email trước khi truy cập không gian học tập được bảo vệ."
       footer={
         <>
-          Already verified?{" "}
+          Bạn đã xác minh email?{" "}
           <Link
             href="/login"
             className="rounded-[var(--radius-xs)] font-semibold text-primary underline-offset-4 hover:underline"
           >
-            Log in
+            Đăng nhập
           </Link>
         </>
       }
@@ -71,6 +72,7 @@ export default async function VerifyEmailPage({ searchParams }: VerifyEmailPageP
         token={token}
         invalidToken={hasTokenParameter && !token}
         wasSent={firstString(params.sent) === "1"}
+        deliveryFailed={firstString(params.delivery) === "failed"}
       />
     </AuthShell>
   );

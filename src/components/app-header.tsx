@@ -13,10 +13,10 @@ export function AppHeader({
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <Link
           href="/dashboard"
-          aria-label="VocaForge dashboard"
+          aria-label="Trang học tập VocaForge"
           className="min-w-0 rounded-[var(--radius-md)]"
         >
-          <BrandMark />
+          <BrandMark compactOnMobile />
         </Link>
         <UserMenu name={user.name} image={user.image} />
       </div>
