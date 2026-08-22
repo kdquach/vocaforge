@@ -119,6 +119,11 @@ Core MVP behavior includes:
 Part-of-speech filtering, collocations, synonyms/antonyms, and word-family views are
 Phase 2 unless explicitly reprioritized.
 
+The initial discovery catalog uses first-party content from the VocaForge Internal
+Editorial Catalog. Bootstrap must preserve SYSTEM/USER ownership boundaries, must not
+create learner progress, and must be dry-run by default. See
+`docs/VOCABULARY_CATALOG.md`.
+
 ### My Vocabulary
 
 Core MVP behavior includes:

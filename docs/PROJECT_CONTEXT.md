@@ -273,6 +273,12 @@ Environment, Technology, Health, Work, and Society. A repository bootstrap comma
 available in dry-run and explicit apply modes; it is non-destructive and is not part of
 the production build.
 
+The initial Vocabulary content baseline is stored as the VocaForge Internal Editorial
+Catalog. Version 1 contains 120 SYSTEM Vocabulary entries, evenly assigned across the six
+approved Topics, with original Vietnamese meanings and no invented IPA/audio metadata.
+Its bootstrap command is dry-run by default and requires explicit reviewed approval
+before production apply. See `docs/VOCABULARY_CATALOG.md`.
+
 Phase 2 and Advanced features should follow only after the core MVP is stable or when explicitly prioritized.
 
 ## 11. Current Task Boundary

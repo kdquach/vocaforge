@@ -1,0 +1,1220 @@
+{
+  "catalogId": "vocaforge-internal-editorial-catalog",
+  "version": "1.0.0",
+  "source": "VocaForge Internal Editorial Catalog",
+  "languagePair": "en-vi",
+  "intendedUse": "production",
+  "editorialPolicy": {
+    "wordNormalization": "Lowercase display form, Unicode NFC, trimmed with internal whitespace collapsed.",
+    "meaningAuthorship": "Original Vietnamese meanings written for VocaForge; no commercial dictionary text copied.",
+    "cefrPolicy": "Editorial estimate based on expected adult-learner usefulness and lexical complexity; human review is required before production apply.",
+    "mediaPolicy": "IPA, audio URLs, examples and unverified external metadata are intentionally omitted."
+  },
+  "items": [
+    {
+      "word": "academic",
+      "partOfSpeech": "ADJECTIVE",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "connected with education, study, or scholarly work",
+      "meaningVi": "thuộc học thuật hoặc việc học tập",
+      "topics": ["education"]
+    },
+    {
+      "word": "assignment",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a piece of work given to someone as part of a course",
+      "meaningVi": "bài tập hoặc nhiệm vụ được giao trong khóa học",
+      "topics": ["education"]
+    },
+    {
+      "word": "certificate",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "an official document that confirms an achievement or qualification",
+      "meaningVi": "chứng chỉ xác nhận thành tích hoặc trình độ",
+      "topics": ["education"]
+    },
+    {
+      "word": "classroom",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a room where students are taught",
+      "meaningVi": "phòng học",
+      "topics": ["education"]
+    },
+    {
+      "word": "compulsory",
+      "partOfSpeech": "ADJECTIVE",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "required by a rule or law",
+      "meaningVi": "bắt buộc theo quy định",
+      "topics": ["education"]
+    },
+    {
+      "word": "curriculum",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the subjects and content taught in a school or course",
+      "meaningVi": "chương trình giảng dạy",
+      "topics": ["education"]
+    },
+    {
+      "word": "discipline",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a particular field of study",
+      "meaningVi": "một ngành hoặc lĩnh vực học thuật",
+      "topics": ["education"]
+    },
+    {
+      "word": "enroll",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to officially join a course or school",
+      "meaningVi": "ghi danh vào trường hoặc khóa học",
+      "topics": ["education"]
+    },
+    {
+      "word": "evaluate",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to judge the quality, value, or progress of something",
+      "meaningVi": "đánh giá chất lượng, giá trị hoặc tiến độ",
+      "topics": ["education"]
+    },
+    {
+      "word": "graduate",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to complete a course of study and receive a qualification",
+      "meaningVi": "tốt nghiệp sau khi hoàn thành chương trình học",
+      "topics": ["education"]
+    },
+    {
+      "word": "knowledge",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "information and understanding gained through learning or experience",
+      "meaningVi": "kiến thức có được từ học tập hoặc trải nghiệm",
+      "topics": ["education"]
+    },
+    {
+      "word": "lecture",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a formal talk given to teach a group of students",
+      "meaningVi": "bài giảng dành cho một nhóm sinh viên",
+      "topics": ["education"]
+    },
+    {
+      "word": "literacy",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the ability to read and write",
+      "meaningVi": "khả năng đọc và viết",
+      "topics": ["education"]
+    },
+    {
+      "word": "mentor",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "an experienced person who guides someone with less experience",
+      "meaningVi": "người có kinh nghiệm hướng dẫn người khác",
+      "topics": ["education"]
+    },
+    {
+      "word": "research",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "careful study carried out to discover new information",
+      "meaningVi": "hoạt động nghiên cứu để tìm ra thông tin mới",
+      "topics": ["education"]
+    },
+    {
+      "word": "scholarship",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "money awarded to support a student's education",
+      "meaningVi": "học bổng hỗ trợ chi phí học tập",
+      "topics": ["education"]
+    },
+    {
+      "word": "semester",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "one of the main periods into which an academic year is divided",
+      "meaningVi": "học kỳ trong một năm học",
+      "topics": ["education"]
+    },
+    {
+      "word": "thesis",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "C1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a long piece of academic writing based on original study",
+      "meaningVi": "luận văn dựa trên một công trình nghiên cứu",
+      "topics": ["education"]
+    },
+    {
+      "word": "tuition",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "money paid for teaching, especially at a college or university",
+      "meaningVi": "học phí trả cho việc giảng dạy",
+      "topics": ["education"]
+    },
+    {
+      "word": "undergraduate",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a university student who has not yet earned a first degree",
+      "meaningVi": "sinh viên đang học chương trình đại học đầu tiên",
+      "topics": ["education"]
+    },
+
+    {
+      "word": "biodiversity",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "C1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the variety of living things in an area",
+      "meaningVi": "sự đa dạng của các loài sinh vật trong một khu vực",
+      "topics": ["environment"]
+    },
+    {
+      "word": "carbon",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a chemical element present in all living things and many fuels",
+      "meaningVi": "nguyên tố cacbon có trong sinh vật và nhiều loại nhiên liệu",
+      "topics": ["environment"]
+    },
+    {
+      "word": "climate",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the usual weather conditions of a place over a long period",
+      "meaningVi": "khí hậu đặc trưng của một nơi trong thời gian dài",
+      "topics": ["environment"]
+    },
+    {
+      "word": "conservation",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the protection of nature and natural resources",
+      "meaningVi": "việc bảo tồn thiên nhiên và tài nguyên",
+      "topics": ["environment"]
+    },
+    {
+      "word": "contaminate",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "C1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to make something dirty or unsafe by adding a harmful substance",
+      "meaningVi": "làm ô nhiễm hoặc khiến vật gì trở nên không an toàn",
+      "topics": ["environment"]
+    },
+    {
+      "word": "deforestation",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "C1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the large-scale removal of trees from an area",
+      "meaningVi": "nạn chặt phá rừng trên diện rộng",
+      "topics": ["environment"]
+    },
+    {
+      "word": "drought",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a long period with little or no rain",
+      "meaningVi": "thời kỳ hạn hán kéo dài",
+      "topics": ["environment"]
+    },
+    {
+      "word": "ecosystem",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a community of living things and their physical environment",
+      "meaningVi": "hệ sinh thái gồm sinh vật và môi trường xung quanh",
+      "topics": ["environment"]
+    },
+    {
+      "word": "emission",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "gas or another substance released into the air",
+      "meaningVi": "khí hoặc chất được thải ra môi trường",
+      "topics": ["environment"]
+    },
+    {
+      "word": "environmental",
+      "partOfSpeech": "ADJECTIVE",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "connected with the natural world and its protection",
+      "meaningVi": "thuộc về môi trường tự nhiên",
+      "topics": ["environment"]
+    },
+    {
+      "word": "flood",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a large amount of water covering normally dry land",
+      "meaningVi": "trận lũ làm ngập vùng đất vốn khô ráo",
+      "topics": ["environment"]
+    },
+    {
+      "word": "habitat",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the natural home of a plant or animal",
+      "meaningVi": "môi trường sống tự nhiên của động vật hoặc thực vật",
+      "topics": ["environment"]
+    },
+    {
+      "word": "pollution",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "damage caused by harmful substances entering the environment",
+      "meaningVi": "sự ô nhiễm do chất có hại gây ra",
+      "topics": ["environment"]
+    },
+    {
+      "word": "protect",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to keep someone or something safe from harm",
+      "meaningVi": "bảo vệ khỏi tổn hại",
+      "topics": ["environment"]
+    },
+    {
+      "word": "recycle",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to process used material so it can be used again",
+      "meaningVi": "tái chế vật liệu đã qua sử dụng",
+      "topics": ["environment"]
+    },
+    {
+      "word": "renewable",
+      "partOfSpeech": "ADJECTIVE",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "able to be naturally replaced and used again",
+      "meaningVi": "có khả năng tái tạo tự nhiên",
+      "topics": ["environment"]
+    },
+    {
+      "word": "resource",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a useful supply of material, money, or energy",
+      "meaningVi": "nguồn tài nguyên hoặc vật lực có thể sử dụng",
+      "topics": ["environment"]
+    },
+    {
+      "word": "sustainable",
+      "partOfSpeech": "ADJECTIVE",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "able to continue without exhausting natural resources",
+      "meaningVi": "bền vững mà không làm cạn kiệt tài nguyên",
+      "topics": ["environment"]
+    },
+    {
+      "word": "waste",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "unwanted material that is thrown away",
+      "meaningVi": "rác hoặc vật liệu bị loại bỏ",
+      "topics": ["environment"]
+    },
+    {
+      "word": "wildlife",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "animals and plants living in their natural conditions",
+      "meaningVi": "động thực vật sống trong môi trường tự nhiên",
+      "topics": ["environment"]
+    },
+
+    {
+      "word": "balanced",
+      "partOfSpeech": "ADJECTIVE",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "containing the right amounts of different things",
+      "meaningVi": "cân bằng với tỷ lệ phù hợp giữa các thành phần",
+      "topics": ["health"]
+    },
+    {
+      "word": "chronic",
+      "partOfSpeech": "ADJECTIVE",
+      "cefrLevel": "C1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "continuing for a long time, especially of an illness",
+      "meaningVi": "mạn tính, kéo dài trong thời gian lâu",
+      "topics": ["health"]
+    },
+    {
+      "word": "consult",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to ask a qualified person for professional advice",
+      "meaningVi": "tham khảo ý kiến của người có chuyên môn",
+      "topics": ["health"]
+    },
+    {
+      "word": "diagnosis",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "C1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the identification of an illness from its signs and symptoms",
+      "meaningVi": "việc chẩn đoán bệnh từ dấu hiệu và triệu chứng",
+      "topics": ["health"]
+    },
+    {
+      "word": "exercise",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "physical activity done to improve health and fitness",
+      "meaningVi": "hoạt động thể chất để nâng cao sức khỏe",
+      "topics": ["health"]
+    },
+    {
+      "word": "fatigue",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "C1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "extreme tiredness that may continue for some time",
+      "meaningVi": "tình trạng mệt mỏi quá mức hoặc kéo dài",
+      "topics": ["health"]
+    },
+    {
+      "word": "healthcare",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "services that maintain or improve people's health",
+      "meaningVi": "dịch vụ chăm sóc và cải thiện sức khỏe",
+      "topics": ["health"]
+    },
+    {
+      "word": "hygiene",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "practices that keep people and places clean and healthy",
+      "meaningVi": "thói quen vệ sinh giúp duy trì sự sạch sẽ và sức khỏe",
+      "topics": ["health"]
+    },
+    {
+      "word": "immune",
+      "partOfSpeech": "ADJECTIVE",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "protected against a particular disease",
+      "meaningVi": "có khả năng miễn dịch với một bệnh",
+      "topics": ["health"]
+    },
+    {
+      "word": "infection",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "an illness caused by harmful organisms entering the body",
+      "meaningVi": "tình trạng nhiễm trùng do tác nhân gây bệnh",
+      "topics": ["health"]
+    },
+    {
+      "word": "mental",
+      "partOfSpeech": "ADJECTIVE",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "connected with the mind and emotional condition",
+      "meaningVi": "thuộc về tinh thần và tâm trí",
+      "topics": ["health"]
+    },
+    {
+      "word": "nutrition",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the process of obtaining the food needed for health and growth",
+      "meaningVi": "quá trình cung cấp dinh dưỡng cho sức khỏe và phát triển",
+      "topics": ["health"]
+    },
+    {
+      "word": "prescription",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a doctor's written instruction for medicine or treatment",
+      "meaningVi": "đơn thuốc hoặc chỉ định điều trị của bác sĩ",
+      "topics": ["health"]
+    },
+    {
+      "word": "prevent",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to stop something harmful from happening",
+      "meaningVi": "ngăn điều có hại xảy ra",
+      "topics": ["health"]
+    },
+    {
+      "word": "recover",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to become healthy again after illness or injury",
+      "meaningVi": "hồi phục sau bệnh tật hoặc chấn thương",
+      "topics": ["health"]
+    },
+    {
+      "word": "symptom",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a physical or mental sign of an illness",
+      "meaningVi": "triệu chứng cho thấy cơ thể hoặc tinh thần có vấn đề",
+      "topics": ["health"]
+    },
+    {
+      "word": "therapy",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "treatment intended to improve a health condition",
+      "meaningVi": "liệu pháp nhằm cải thiện tình trạng sức khỏe",
+      "topics": ["health"]
+    },
+    {
+      "word": "treatment",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "medical care given for an illness or injury",
+      "meaningVi": "sự điều trị dành cho bệnh hoặc chấn thương",
+      "topics": ["health"]
+    },
+    {
+      "word": "vaccine",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a substance that helps the body develop protection against disease",
+      "meaningVi": "vắc-xin giúp cơ thể tạo khả năng bảo vệ trước bệnh",
+      "topics": ["health"]
+    },
+    {
+      "word": "wellbeing",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the state of being healthy, comfortable, and satisfied",
+      "meaningVi": "trạng thái khỏe mạnh, thoải mái và ổn định",
+      "topics": ["health"]
+    },
+
+    {
+      "word": "citizen",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a legally recognized member of a country",
+      "meaningVi": "công dân được một quốc gia công nhận",
+      "topics": ["society"]
+    },
+    {
+      "word": "community",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "people who live in the same area or share an interest",
+      "meaningVi": "cộng đồng cùng khu vực hoặc mối quan tâm",
+      "topics": ["society"]
+    },
+    {
+      "word": "culture",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the ideas, customs, and way of life of a group",
+      "meaningVi": "văn hóa và lối sống của một cộng đồng",
+      "topics": ["society"]
+    },
+    {
+      "word": "democracy",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a system of government in which people choose their representatives",
+      "meaningVi": "nền dân chủ nơi người dân lựa chọn đại diện",
+      "topics": ["society"]
+    },
+    {
+      "word": "diversity",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the presence of many different types of people or things",
+      "meaningVi": "sự đa dạng của con người hoặc sự vật",
+      "topics": ["society"]
+    },
+    {
+      "word": "equality",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the state of having the same rights and opportunities",
+      "meaningVi": "sự bình đẳng về quyền và cơ hội",
+      "topics": ["society"]
+    },
+    {
+      "word": "generation",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "people born and living at around the same time",
+      "meaningVi": "thế hệ gồm những người sinh ra trong cùng giai đoạn",
+      "topics": ["society"]
+    },
+    {
+      "word": "inequality",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "C1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "an unfair difference in rights, wealth, or opportunity",
+      "meaningVi": "sự bất bình đẳng về quyền, tài sản hoặc cơ hội",
+      "topics": ["society"]
+    },
+    {
+      "word": "justice",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "fair treatment according to law and moral principles",
+      "meaningVi": "công lý và sự đối xử công bằng",
+      "topics": ["society"]
+    },
+    {
+      "word": "migration",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "C1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the movement of people from one place to another to live",
+      "meaningVi": "sự di cư của con người đến nơi sinh sống mới",
+      "topics": ["society"]
+    },
+    {
+      "word": "participate",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to take part in an activity or event",
+      "meaningVi": "tham gia vào một hoạt động hoặc sự kiện",
+      "topics": ["society"]
+    },
+    {
+      "word": "policy",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "an agreed plan used to guide decisions and actions",
+      "meaningVi": "chính sách định hướng quyết định và hành động",
+      "topics": ["society"]
+    },
+    {
+      "word": "poverty",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the condition of not having enough money for basic needs",
+      "meaningVi": "tình trạng nghèo đói, thiếu điều kiện sống cơ bản",
+      "topics": ["society"]
+    },
+    {
+      "word": "rights",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "legal or moral freedoms that people are entitled to",
+      "meaningVi": "các quyền tự do được pháp luật hoặc đạo đức công nhận",
+      "topics": ["society"]
+    },
+    {
+      "word": "rural",
+      "partOfSpeech": "ADJECTIVE",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "connected with the countryside rather than a city",
+      "meaningVi": "thuộc vùng nông thôn",
+      "topics": ["society"]
+    },
+    {
+      "word": "social",
+      "partOfSpeech": "ADJECTIVE",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "connected with society and how people live together",
+      "meaningVi": "thuộc xã hội và cách con người sống cùng nhau",
+      "topics": ["society"]
+    },
+    {
+      "word": "tradition",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a belief or custom passed from one generation to another",
+      "meaningVi": "truyền thống được lưu truyền qua nhiều thế hệ",
+      "topics": ["society"]
+    },
+    {
+      "word": "urban",
+      "partOfSpeech": "ADJECTIVE",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "connected with a city or town",
+      "meaningVi": "thuộc khu vực đô thị",
+      "topics": ["society"]
+    },
+    {
+      "word": "volunteer",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a person who offers to work without being paid",
+      "meaningVi": "tình nguyện viên làm việc không nhận thù lao",
+      "topics": ["society"]
+    },
+    {
+      "word": "welfare",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "support intended to protect people's health and basic needs",
+      "meaningVi": "phúc lợi hỗ trợ sức khỏe và nhu cầu cơ bản",
+      "topics": ["society"]
+    },
+
+    {
+      "word": "algorithm",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a set of steps used by a computer to solve a problem",
+      "meaningVi": "thuật toán gồm các bước để máy tính giải quyết vấn đề",
+      "topics": ["technology"]
+    },
+    {
+      "word": "artificial intelligence",
+      "partOfSpeech": "PHRASE",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "technology that enables machines to perform tasks requiring human-like intelligence",
+      "meaningVi": "trí tuệ nhân tạo giúp máy thực hiện nhiệm vụ cần khả năng giống con người",
+      "topics": ["technology"]
+    },
+    {
+      "word": "automate",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to make a process operate automatically using technology",
+      "meaningVi": "tự động hóa một quy trình bằng công nghệ",
+      "topics": ["technology"]
+    },
+    {
+      "word": "browser",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a program used to access and view websites",
+      "meaningVi": "trình duyệt dùng để truy cập trang web",
+      "topics": ["technology"]
+    },
+    {
+      "word": "cloud computing",
+      "partOfSpeech": "PHRASE",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the use of remote internet servers to store and process data",
+      "meaningVi": "điện toán đám mây sử dụng máy chủ từ xa qua internet",
+      "topics": ["technology"]
+    },
+    {
+      "word": "data",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "facts or information stored and used for analysis",
+      "meaningVi": "dữ liệu được lưu trữ và dùng để phân tích",
+      "topics": ["technology"]
+    },
+    {
+      "word": "database",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "an organized collection of information stored electronically",
+      "meaningVi": "cơ sở dữ liệu được tổ chức và lưu trữ điện tử",
+      "topics": ["technology"]
+    },
+    {
+      "word": "device",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a piece of equipment made for a particular purpose",
+      "meaningVi": "thiết bị được tạo ra cho một mục đích cụ thể",
+      "topics": ["technology"]
+    },
+    {
+      "word": "digital",
+      "partOfSpeech": "ADJECTIVE",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "using computer technology to store or communicate information",
+      "meaningVi": "thuộc công nghệ số để lưu trữ hoặc truyền thông tin",
+      "topics": ["technology"]
+    },
+    {
+      "word": "encryption",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "C1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the process of converting information into a protected form",
+      "meaningVi": "quá trình mã hóa thông tin để bảo vệ dữ liệu",
+      "topics": ["technology"]
+    },
+    {
+      "word": "hardware",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the physical parts of a computer or electronic system",
+      "meaningVi": "phần cứng vật lý của máy tính hoặc hệ thống điện tử",
+      "topics": ["technology"]
+    },
+    {
+      "word": "innovation",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a new idea, method, or product that improves something",
+      "meaningVi": "sự đổi mới tạo ra ý tưởng, phương pháp hoặc sản phẩm tốt hơn",
+      "topics": ["technology"]
+    },
+    {
+      "word": "interface",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the way a user interacts with a computer system",
+      "meaningVi": "giao diện để người dùng tương tác với hệ thống",
+      "topics": ["technology"]
+    },
+    {
+      "word": "network",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a group of connected computers or devices",
+      "meaningVi": "mạng gồm các máy tính hoặc thiết bị được kết nối",
+      "topics": ["technology"]
+    },
+    {
+      "word": "privacy",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the right to keep personal information and activities protected",
+      "meaningVi": "quyền riêng tư đối với thông tin và hoạt động cá nhân",
+      "topics": ["technology"]
+    },
+    {
+      "word": "processor",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the part of a computer that carries out instructions",
+      "meaningVi": "bộ xử lý thực hiện các lệnh của máy tính",
+      "topics": ["technology"]
+    },
+    {
+      "word": "program",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to write instructions that tell a computer what to do",
+      "meaningVi": "lập trình các chỉ dẫn cho máy tính",
+      "topics": ["technology"]
+    },
+    {
+      "word": "security",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "protection of systems and information from harm or unauthorized access",
+      "meaningVi": "sự bảo mật hệ thống và thông tin khỏi truy cập trái phép",
+      "topics": ["technology"]
+    },
+    {
+      "word": "software",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "programs and instructions used by a computer",
+      "meaningVi": "phần mềm gồm chương trình và chỉ dẫn cho máy tính",
+      "topics": ["technology"]
+    },
+    {
+      "word": "update",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a newer version that improves or corrects software",
+      "meaningVi": "bản cập nhật cải thiện hoặc sửa lỗi phần mềm",
+      "topics": ["technology"]
+    },
+
+    {
+      "word": "career",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the series of jobs a person has during their working life",
+      "meaningVi": "sự nghiệp gồm quá trình làm việc lâu dài của một người",
+      "topics": ["work"]
+    },
+    {
+      "word": "collaborate",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to work with other people toward a shared result",
+      "meaningVi": "hợp tác với người khác để đạt kết quả chung",
+      "topics": ["work"]
+    },
+    {
+      "word": "colleague",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a person you work with",
+      "meaningVi": "đồng nghiệp cùng nơi làm việc",
+      "topics": ["work"]
+    },
+    {
+      "word": "deadline",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the latest time by which work must be completed",
+      "meaningVi": "hạn chót phải hoàn thành công việc",
+      "topics": ["work"]
+    },
+    {
+      "word": "employee",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a person paid to work for an organization",
+      "meaningVi": "nhân viên được trả lương để làm việc cho tổ chức",
+      "topics": ["work"]
+    },
+    {
+      "word": "employer",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a person or organization that provides paid work",
+      "meaningVi": "người hoặc tổ chức sử dụng lao động",
+      "topics": ["work"]
+    },
+    {
+      "word": "experience",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "knowledge or skill gained by doing a job or activity",
+      "meaningVi": "kinh nghiệm có được khi thực hiện công việc",
+      "topics": ["work"]
+    },
+    {
+      "word": "leadership",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the ability to guide a group or organization",
+      "meaningVi": "năng lực lãnh đạo và định hướng một tập thể",
+      "topics": ["work"]
+    },
+    {
+      "word": "meeting",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "an occasion when people gather to discuss work or make decisions",
+      "meaningVi": "cuộc họp để trao đổi công việc hoặc ra quyết định",
+      "topics": ["work"]
+    },
+    {
+      "word": "negotiate",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to discuss an issue in order to reach an agreement",
+      "meaningVi": "đàm phán để đi đến thỏa thuận",
+      "topics": ["work"]
+    },
+    {
+      "word": "productivity",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the amount of useful work completed in a period of time",
+      "meaningVi": "năng suất công việc trong một khoảng thời gian",
+      "topics": ["work"]
+    },
+    {
+      "word": "professional",
+      "partOfSpeech": "ADJECTIVE",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "showing the skill and behavior expected in a job",
+      "meaningVi": "chuyên nghiệp trong kỹ năng và cách làm việc",
+      "topics": ["work"]
+    },
+    {
+      "word": "promotion",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a move to a more senior position at work",
+      "meaningVi": "sự thăng chức lên vị trí cao hơn",
+      "topics": ["work"]
+    },
+    {
+      "word": "recruit",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to find and hire people for jobs",
+      "meaningVi": "tuyển dụng người cho vị trí công việc",
+      "topics": ["work"]
+    },
+    {
+      "word": "remote",
+      "partOfSpeech": "ADJECTIVE",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "done away from the usual workplace using communication technology",
+      "meaningVi": "được thực hiện từ xa thay vì tại nơi làm việc",
+      "topics": ["work"]
+    },
+    {
+      "word": "resign",
+      "partOfSpeech": "VERB",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "to formally leave a job or position",
+      "meaningVi": "chính thức xin nghỉ việc hoặc từ chức",
+      "topics": ["work"]
+    },
+    {
+      "word": "responsibility",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a duty that a person is expected to complete",
+      "meaningVi": "trách nhiệm hoặc nhiệm vụ phải hoàn thành",
+      "topics": ["work"]
+    },
+    {
+      "word": "salary",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "A2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "a regular payment received for professional work",
+      "meaningVi": "tiền lương định kỳ nhận được từ công việc",
+      "topics": ["work"]
+    },
+    {
+      "word": "workload",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B2",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the amount of work a person is expected to do",
+      "meaningVi": "khối lượng công việc một người phải đảm nhận",
+      "topics": ["work"]
+    },
+    {
+      "word": "workplace",
+      "partOfSpeech": "NOUN",
+      "cefrLevel": "B1",
+      "source": "SYSTEM",
+      "isActive": true,
+      "definitionEn": "the place or environment where people work",
+      "meaningVi": "nơi hoặc môi trường làm việc",
+      "topics": ["work"]
+    }
+  ]
+}

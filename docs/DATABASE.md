@@ -159,6 +159,10 @@ single transaction when practical so they cannot diverge.
 - A `Vocabulary` can have multiple senses, examples, collocations, and relations.
 - Vocabulary <-> Topic is many-to-many through `VocabularyTopic`.
 - `VocabularyRelation` models synonym, antonym, word-family, and related-word links.
+- The internal Vocabulary catalog uses deterministic application-level identities for
+  idempotent bootstrap because the current schema does not define a unique
+  `word + partOfSpeech` constraint. Bootstrap conflicts must stop rather than overwrite
+  SYSTEM or USER content silently; see `docs/VOCABULARY_CATALOG.md`.
 
 ### Learner interests
 
