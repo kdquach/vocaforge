@@ -9,6 +9,10 @@
     "lint": "eslint",
     "topics:bootstrap": "node scripts/bootstrap-topics.mjs",
     "test:topic-bootstrap": "node --test scripts/bootstrap-topics.test.mjs",
+    "vocabulary:bootstrap": "node scripts/bootstrap-vocabulary.mjs",
+    "test:vocabulary-bootstrap": "node --test scripts/bootstrap-vocabulary.test.mjs",
+    "test:vocabulary-catalog": "node --experimental-strip-types --test tests/vocabulary-catalog.test.mjs",
+    "test:learning-list": "node --experimental-strip-types --test tests/learning-list.test.mjs",
     "test:profile": "node --experimental-strip-types --test tests/profile.test.mjs",
     "test:learning-preferences": "node --experimental-strip-types --test tests/learning-preferences.test.mjs"
   },
