@@ -21,6 +21,7 @@ export type VocabularyCatalogFilters = {
   searchQuery: string;
   selectedTopicSlug: string | null;
   selectedTopic: VocabularyCatalogTopicOption | null;
+  selectedCefrLevel: CefrLevel | null;
 };
 
 export type VocabularyCatalogSenseRow = {
@@ -102,6 +103,19 @@ const PART_OF_SPEECH_LABELS: Record<PartOfSpeech, string> = {
   OTHER: "Khác",
 };
 
+export const VOCABULARY_CEFR_LEVELS = [
+  "A1",
+  "A2",
+  "B1",
+  "B2",
+  "C1",
+  "C2",
+] as const satisfies readonly CefrLevel[];
+
+export function isVocabularyCefrLevel(value: string): value is CefrLevel {
+  return VOCABULARY_CEFR_LEVELS.includes(value as CefrLevel);
+}
+
 function getFirstQueryValue(value: string | string[] | undefined) {
   if (Array.isArray(value)) {
     return value[0] ?? "";
@@ -132,6 +146,7 @@ export function resolveVocabularyCatalogFilters({
 }): VocabularyCatalogFilters {
   const searchQuery = normalizeVocabularySearch(query.q);
   const requestedTopicSlug = getFirstQueryValue(query.topic).trim();
+  const requestedCefrLevel = getFirstQueryValue(query.cefr).trim().toUpperCase();
   const selectedTopic =
     activeTopics.find((topic) => topic.slug === requestedTopicSlug) ?? null;
 
@@ -139,11 +154,17 @@ export function resolveVocabularyCatalogFilters({
     searchQuery,
     selectedTopicSlug: selectedTopic?.slug ?? null,
     selectedTopic,
+    selectedCefrLevel: isVocabularyCefrLevel(requestedCefrLevel)
+      ? requestedCefrLevel
+      : null,
   };
 }
 
 export function buildVocabularyCatalogWhere(
-  filters: Pick<VocabularyCatalogFilters, "searchQuery" | "selectedTopicSlug">,
+  filters: Pick<
+    VocabularyCatalogFilters,
+    "searchQuery" | "selectedTopicSlug" | "selectedCefrLevel"
+  >,
 ): Prisma.VocabularyWhereInput {
   const where: Prisma.VocabularyWhereInput = {
     isActive: true,
@@ -166,6 +187,10 @@ export function buildVocabularyCatalogWhere(
         },
       },
     };
+  }
+
+  if (filters.selectedCefrLevel) {
+    where.cefrLevel = filters.selectedCefrLevel;
   }
 
   return where;
@@ -234,9 +259,11 @@ export function mapVocabularyCatalogItems(
 export function buildVocabularyCatalogHref({
   topicSlug,
   searchQuery,
+  cefrLevel,
 }: {
   topicSlug?: string | null;
   searchQuery?: string | null;
+  cefrLevel?: CefrLevel | null;
 }) {
   const params = new URLSearchParams();
   const normalizedSearch = normalizeVocabularySearch(searchQuery ?? undefined);
@@ -247,6 +274,10 @@ export function buildVocabularyCatalogHref({
 
   if (normalizedSearch) {
     params.set("q", normalizedSearch);
+  }
+
+  if (cefrLevel) {
+    params.set("cefr", cefrLevel);
   }
 
   const query = params.toString();

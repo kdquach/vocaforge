@@ -14,6 +14,8 @@
     "test:vocabulary-catalog": "node --experimental-strip-types --test tests/vocabulary-catalog.test.mjs",
     "test:learning-list": "node --experimental-strip-types --test tests/learning-list.test.mjs",
     "test:user-learning-vocabulary": "node --experimental-strip-types --test tests/user-learning-vocabulary.test.mjs",
+    "test:vocabulary-filters": "node --experimental-strip-types --test tests/vocabulary-filters.test.mjs",
+    "test:learning-status-filters": "node --experimental-strip-types --test tests/learning-status-filters.test.mjs",
     "test:profile": "node --experimental-strip-types --test tests/profile.test.mjs",
     "test:learning-preferences": "node --experimental-strip-types --test tests/learning-preferences.test.mjs"
   },

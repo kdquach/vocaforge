@@ -11,12 +11,14 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/server-auth";
 import {
   VOCABULARY_CATALOG_PATH,
+  VOCABULARY_CEFR_LEVELS,
   buildVocabularyCatalogHref,
   buildVocabularyCatalogWhere,
   getActiveTopicOptions,
   mapVocabularyCatalogItems,
   resolveVocabularyCatalogFilters,
   vocabularyCatalogSelect,
+  type VocabularyCatalogFilters,
   type VocabularyCatalogQueryInput,
 } from "@/lib/vocabulary-catalog";
 
@@ -87,7 +89,11 @@ export default async function VocabularyPage({
   const learningVocabularyIds = new Set(
     userVocabularyRows.map(({ vocabularyId }) => vocabularyId),
   );
-  const hasFilters = Boolean(filters.searchQuery || filters.selectedTopicSlug);
+  const hasFilters = Boolean(
+    filters.searchQuery ||
+      filters.selectedTopicSlug ||
+      filters.selectedCefrLevel,
+  );
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -155,6 +161,13 @@ export default async function VocabularyPage({
                   value={filters.selectedTopicSlug}
                 />
               ) : null}
+              {filters.selectedCefrLevel ? (
+                <input
+                  type="hidden"
+                  name="cefr"
+                  value={filters.selectedCefrLevel}
+                />
+              ) : null}
               <input
                 id="vocabulary-search"
                 name="q"
@@ -180,6 +193,7 @@ export default async function VocabularyPage({
             <TopicFilterLink
               href={buildVocabularyCatalogHref({
                 searchQuery: filters.searchQuery,
+                cefrLevel: filters.selectedCefrLevel,
               })}
               isSelected={!filters.selectedTopicSlug}
             >
@@ -191,10 +205,39 @@ export default async function VocabularyPage({
                 href={buildVocabularyCatalogHref({
                   topicSlug: topic.slug,
                   searchQuery: filters.searchQuery,
+                  cefrLevel: filters.selectedCefrLevel,
                 })}
                 isSelected={filters.selectedTopicSlug === topic.slug}
               >
                 {topic.name}
+              </TopicFilterLink>
+            ))}
+          </nav>
+
+          <nav
+            aria-label="Lọc từ vựng theo trình độ CEFR"
+            className="mt-4 flex gap-2 overflow-x-auto pb-1"
+          >
+            <TopicFilterLink
+              href={buildVocabularyCatalogHref({
+                topicSlug: filters.selectedTopicSlug,
+                searchQuery: filters.searchQuery,
+              })}
+              isSelected={!filters.selectedCefrLevel}
+            >
+              Tất cả trình độ
+            </TopicFilterLink>
+            {VOCABULARY_CEFR_LEVELS.map((cefrLevel) => (
+              <TopicFilterLink
+                key={cefrLevel}
+                href={buildVocabularyCatalogHref({
+                  topicSlug: filters.selectedTopicSlug,
+                  searchQuery: filters.searchQuery,
+                  cefrLevel,
+                })}
+                isSelected={filters.selectedCefrLevel === cefrLevel}
+              >
+                {cefrLevel}
               </TopicFilterLink>
             ))}
           </nav>
@@ -210,9 +253,7 @@ export default async function VocabularyPage({
                 Danh sách từ
               </h2>
               <p className="mt-1 text-sm leading-6 text-foreground-muted">
-                {filters.selectedTopic
-                  ? `Đang xem chủ đề ${filters.selectedTopic.name}.`
-                  : "Đang xem tất cả chủ đề đang hoạt động."}
+                {getVocabularyResultsDescription(filters)}
               </p>
             </div>
             {hasFilters ? (
@@ -268,6 +309,22 @@ function TopicFilterLink({
       {children}
     </Link>
   );
+}
+
+function getVocabularyResultsDescription(filters: VocabularyCatalogFilters) {
+  const parts: string[] = [];
+
+  if (filters.selectedTopic) {
+    parts.push(`chủ đề ${filters.selectedTopic.name}`);
+  } else {
+    parts.push("tất cả chủ đề đang hoạt động");
+  }
+
+  if (filters.selectedCefrLevel) {
+    parts.push(`trình độ ${filters.selectedCefrLevel}`);
+  }
+
+  return `Đang xem ${parts.join(", ")}.`;
 }
 
 function VocabularyCard({

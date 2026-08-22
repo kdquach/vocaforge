@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import type { LearningStatus } from "@/generated/prisma/client";
 
 import { AppHeader } from "@/components/app-header";
 import { BookOpenIcon, SearchIcon } from "@/components/icons";
@@ -10,9 +11,13 @@ import { getSessionUser } from "@/lib/server-auth";
 import { VOCABULARY_CATALOG_PATH } from "@/lib/vocabulary-catalog";
 import {
   LEARNING_LIST_PATH,
+  USER_LEARNING_STATUS_FILTERS,
+  buildUserLearningVocabularyHref,
   buildUserLearningVocabularyWhere,
+  getLearningStatusLabel,
   mapUserLearningVocabularyItems,
   resolveUserLearningVocabularySearch,
+  resolveUserLearningVocabularyStatus,
   userLearningVocabularySelect,
   type UserLearningVocabularyItem,
   type UserLearningVocabularyQueryInput,
@@ -53,16 +58,18 @@ export default async function LearningPage({ searchParams }: LearningPageProps) 
 
   const query = (await searchParams) ?? {};
   const searchQuery = resolveUserLearningVocabularySearch(query);
+  const selectedStatus = resolveUserLearningVocabularyStatus(query);
   const rows = await prisma.userVocabulary.findMany({
     where: buildUserLearningVocabularyWhere({
       authenticatedUserId: user.id,
       searchQuery,
+      selectedStatus,
     }),
     orderBy: [{ createdAt: "desc" }, { vocabulary: { word: "asc" } }],
     select: userLearningVocabularySelect,
   });
   const learningItems = mapUserLearningVocabularyItems(rows);
-  const hasSearch = Boolean(searchQuery);
+  const hasFilters = Boolean(searchQuery || selectedStatus);
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -123,6 +130,9 @@ export default async function LearningPage({ searchParams }: LearningPageProps) 
               <label className="sr-only" htmlFor="learning-search">
                 Tìm từ trong danh sách học
               </label>
+              {selectedStatus ? (
+                <input type="hidden" name="status" value={selectedStatus} />
+              ) : null}
               <input
                 id="learning-search"
                 name="q"
@@ -140,6 +150,30 @@ export default async function LearningPage({ searchParams }: LearningPageProps) 
               </button>
             </form>
           </div>
+
+          <nav
+            aria-label="Lọc danh sách học theo trạng thái"
+            className="mt-5 flex gap-2 overflow-x-auto pb-1"
+          >
+            <LearningStatusFilterLink
+              href={buildUserLearningVocabularyHref({ searchQuery })}
+              isSelected={!selectedStatus}
+            >
+              Tất cả
+            </LearningStatusFilterLink>
+            {USER_LEARNING_STATUS_FILTERS.map((status) => (
+              <LearningStatusFilterLink
+                key={status}
+                href={buildUserLearningVocabularyHref({
+                  searchQuery,
+                  status,
+                })}
+                isSelected={selectedStatus === status}
+              >
+                {getLearningStatusLabel(status)}
+              </LearningStatusFilterLink>
+            ))}
+          </nav>
         </section>
 
         <section className="mt-8" aria-labelledby="learning-list-heading">
@@ -152,17 +186,15 @@ export default async function LearningPage({ searchParams }: LearningPageProps) 
                 Các từ đã lưu
               </h2>
               <p className="mt-1 text-sm leading-6 text-foreground-muted">
-                {hasSearch
-                  ? `Đang lọc theo “${searchQuery}”.`
-                  : "Hiển thị toàn bộ danh sách học của tài khoản hiện tại."}
+                {getLearningResultsDescription({ searchQuery, selectedStatus })}
               </p>
             </div>
-            {hasSearch ? (
+            {hasFilters ? (
               <Link
                 href={LEARNING_LIST_PATH}
                 className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-md)] px-4 text-sm font-semibold text-primary transition-colors duration-[var(--motion-fast)] hover:bg-primary-soft"
               >
-                Xóa tìm kiếm
+                Xóa bộ lọc
               </Link>
             ) : null}
           </div>
@@ -173,7 +205,7 @@ export default async function LearningPage({ searchParams }: LearningPageProps) 
                 <LearningVocabularyCard key={item.vocabularyId} item={item} />
               ))}
             </ul>
-          ) : hasSearch ? (
+          ) : hasFilters ? (
             <NoLearningSearchResultsState />
           ) : (
             <EmptyLearningListState />
@@ -229,6 +261,52 @@ function LearningVocabularyCard({
       </div>
     </li>
   );
+}
+
+function LearningStatusFilterLink({
+  href,
+  isSelected,
+  children,
+}: {
+  href: string;
+  isSelected: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-current={isSelected ? "page" : undefined}
+      className={
+        isSelected
+          ? "inline-flex min-h-11 shrink-0 items-center rounded-[var(--radius-full)] border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground"
+          : "inline-flex min-h-11 shrink-0 items-center rounded-[var(--radius-full)] border border-border bg-surface px-4 text-sm font-semibold text-foreground transition-colors duration-[var(--motion-fast)] hover:border-primary/40 hover:bg-primary-soft hover:text-primary"
+      }
+    >
+      {children}
+    </Link>
+  );
+}
+
+function getLearningResultsDescription({
+  searchQuery,
+  selectedStatus,
+}: {
+  searchQuery: string;
+  selectedStatus: LearningStatus | null;
+}) {
+  const parts: string[] = [];
+
+  if (searchQuery) {
+    parts.push(`từ khóa “${searchQuery}”`);
+  }
+
+  if (selectedStatus) {
+    parts.push(`trạng thái ${getLearningStatusLabel(selectedStatus)}`);
+  }
+
+  return parts.length > 0
+    ? `Đang lọc theo ${parts.join(", ")}.`
+    : "Hiển thị toàn bộ danh sách học của tài khoản hiện tại.";
 }
 
 function NoLearningSearchResultsState() {

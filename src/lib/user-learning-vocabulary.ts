@@ -61,6 +61,13 @@ const LEARNING_STATUS_LABELS: Record<LearningStatus, string> = {
   MASTERED: "Đã thành thạo",
 };
 
+export const USER_LEARNING_STATUS_FILTERS = [
+  "NEW",
+  "LEARNING",
+  "REVIEWING",
+  "MASTERED",
+] as const satisfies readonly LearningStatus[];
+
 const PART_OF_SPEECH_LABELS: Record<PartOfSpeech, string> = {
   NOUN: "Danh từ",
   VERB: "Động từ",
@@ -115,6 +122,10 @@ export function getLearningStatusLabel(status: LearningStatus) {
   return LEARNING_STATUS_LABELS[status];
 }
 
+export function isUserLearningStatus(value: string): value is LearningStatus {
+  return USER_LEARNING_STATUS_FILTERS.includes(value as LearningStatus);
+}
+
 function getFirstQueryValue(value: string | string[] | undefined) {
   if (Array.isArray(value)) {
     return value[0] ?? "";
@@ -133,6 +144,14 @@ export function resolveUserLearningVocabularySearch(
     .slice(0, 80);
 }
 
+export function resolveUserLearningVocabularyStatus(
+  query: UserLearningVocabularyQueryInput,
+) {
+  const requestedStatus = getFirstQueryValue(query.status).trim().toUpperCase();
+
+  return isUserLearningStatus(requestedStatus) ? requestedStatus : null;
+}
+
 export function selectUserLearningDisplaySense(
   senses: readonly UserLearningVocabularySenseRow[],
 ) {
@@ -146,13 +165,19 @@ export function selectUserLearningDisplaySense(
 export function buildUserLearningVocabularyWhere({
   authenticatedUserId,
   searchQuery,
+  selectedStatus,
 }: {
   authenticatedUserId: string;
   searchQuery: string;
+  selectedStatus?: LearningStatus | null;
 }): Prisma.UserVocabularyWhereInput {
   const where: Prisma.UserVocabularyWhereInput = {
     userId: authenticatedUserId,
   };
+
+  if (selectedStatus) {
+    where.status = selectedStatus;
+  }
 
   if (searchQuery) {
     where.vocabulary = {
@@ -164,6 +189,33 @@ export function buildUserLearningVocabularyWhere({
   }
 
   return where;
+}
+
+export function buildUserLearningVocabularyHref({
+  searchQuery,
+  status,
+}: {
+  searchQuery?: string | null;
+  status?: LearningStatus | null;
+}) {
+  const params = new URLSearchParams();
+  const normalizedSearch = getFirstQueryValue(searchQuery ?? undefined)
+    .normalize("NFC")
+    .trim()
+    .replace(/\s+/g, " ")
+    .slice(0, 80);
+
+  if (normalizedSearch) {
+    params.set("q", normalizedSearch);
+  }
+
+  if (status) {
+    params.set("status", status);
+  }
+
+  const query = params.toString();
+
+  return query ? `${LEARNING_LIST_PATH}?${query}` : LEARNING_LIST_PATH;
 }
 
 export function mapUserLearningVocabularyItem(
