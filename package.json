@@ -16,6 +16,7 @@
     "test:user-learning-vocabulary": "node --experimental-strip-types --test tests/user-learning-vocabulary.test.mjs",
     "test:vocabulary-filters": "node --experimental-strip-types --test tests/vocabulary-filters.test.mjs",
     "test:learning-status-filters": "node --experimental-strip-types --test tests/learning-status-filters.test.mjs",
+    "test:vocabulary-detail": "node --experimental-strip-types --test tests/vocabulary-detail.test.mjs",
     "test:profile": "node --experimental-strip-types --test tests/profile.test.mjs",
     "test:learning-preferences": "node --experimental-strip-types --test tests/learning-preferences.test.mjs"
   },

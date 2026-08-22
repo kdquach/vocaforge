@@ -9,6 +9,7 @@ import { getProtectedLearnerRedirect } from "@/lib/learner-access";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/server-auth";
 import { VOCABULARY_CATALOG_PATH } from "@/lib/vocabulary-catalog";
+import { buildVocabularyDetailHref } from "@/lib/vocabulary-detail";
 import {
   LEARNING_LIST_PATH,
   USER_LEARNING_STATUS_FILTERS,
@@ -226,7 +227,12 @@ function LearningVocabularyCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="break-words font-heading text-2xl font-bold leading-8 text-foreground">
-            {item.word}
+            <Link
+              href={buildVocabularyDetailHref(item.vocabularyId)}
+              className="rounded-[var(--radius-sm)] transition-colors duration-[var(--motion-fast)] hover:text-primary"
+            >
+              {item.word}
+            </Link>
           </h3>
           <p className="mt-1 text-sm font-semibold text-foreground-muted">
             Đã thêm ngày {dateFormatter.format(item.createdAt)}
@@ -259,6 +265,13 @@ function LearningVocabularyCard({
           </span>
         ))}
       </div>
+
+      <Link
+        href={buildVocabularyDetailHref(item.vocabularyId)}
+        className="mt-auto inline-flex min-h-11 items-center justify-center self-start rounded-[var(--radius-md)] border border-border bg-surface px-4 text-sm font-semibold text-foreground transition-colors duration-[var(--motion-fast)] hover:border-primary/40 hover:bg-primary-soft hover:text-primary"
+      >
+        Xem chi tiết
+      </Link>
     </li>
   );
 }

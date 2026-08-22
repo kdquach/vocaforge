@@ -10,6 +10,9 @@ import { getProtectedLearnerRedirect } from "@/lib/learner-access";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/server-auth";
 import {
+  buildVocabularyDetailHref,
+} from "@/lib/vocabulary-detail";
+import {
   VOCABULARY_CATALOG_PATH,
   VOCABULARY_CEFR_LEVELS,
   buildVocabularyCatalogHref,
@@ -339,7 +342,12 @@ function VocabularyCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="break-words font-heading text-2xl font-bold leading-8 text-foreground">
-            {item.word}
+            <Link
+              href={buildVocabularyDetailHref(item.id)}
+              className="rounded-[var(--radius-sm)] transition-colors duration-[var(--motion-fast)] hover:text-primary"
+            >
+              {item.word}
+            </Link>
           </h3>
           {item.ipa ? (
             <p className="mt-1 font-mono text-sm text-foreground-muted">
@@ -379,6 +387,13 @@ function VocabularyCard({
       </div>
 
       <div className="mt-auto flex flex-col gap-3 pt-5">
+        <Link
+          href={buildVocabularyDetailHref(item.id)}
+          className="inline-flex min-h-11 items-center justify-center self-start rounded-[var(--radius-md)] border border-border bg-surface px-4 text-sm font-semibold text-foreground transition-colors duration-[var(--motion-fast)] hover:border-primary/40 hover:bg-primary-soft hover:text-primary"
+        >
+          Xem chi tiết
+        </Link>
+
         {isInLearningList ? (
           <p className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-[var(--radius-md)] border border-success-strong/30 bg-success-soft px-4 text-sm font-semibold text-success-foreground">
             <BookOpenIcon className="size-4" />
