@@ -1,45 +1,134 @@
 # VocaForge Project Context
 
+**Architecture version:** 1.1  
+**Architecture status:** CURRENT  
+**Updated:** 2026-08-23
+
 ## 1. Product Overview
 
-VocaForge is a web-based English vocabulary learning platform built as a full-stack portfolio project.
+VocaForge is a web-based English vocabulary learning platform built as a full-stack portfolio project for Vietnamese learners.
 
-The product focuses on a complete learning loop rather than simple vocabulary browsing:
+Architecture v1.1 adopts a **Collections-first** learning model. The primary product flow is:
 
-`Discover vocabulary -> Add to learning -> Learn -> Active Recall / Flashcard -> Spaced Repetition -> Quiz -> Progress`
+`Explore Collections -> View Collection -> Save / Join Collection -> Study Collection -> Learning Session -> Review / SRS -> Progress`
 
-Primary human actors:
+The existing Vocabulary Catalog remains available as **Dictionary / Explore Vocabulary**. Manual "Add to learning" remains a supported auxiliary flow, but browsing a very large dictionary and manually saving individual words is not the intended primary learning experience.
 
-- **Guest**: explores public content and uses authentication flows.
-- **Learner**: the main actor; learns vocabulary, reviews due words, takes quizzes, and tracks progress.
-- **Admin**: manages users, vocabulary content, topics, and platform operations.
+Primary actors:
 
-Supporting services may include Dictionary API, Text-to-Speech, AI Service, Email Service, and Scheduler/Job Worker. These are supporting actors, not primary end users.
+- **Guest**: explores public content and authentication flows.
+- **Learner**: joins/creates collections, learns vocabulary, reviews due words, takes quizzes, and tracks progress.
+- **Admin**: manages users, vocabulary, topics, and official/system collections.
 
-## 2. Product Priorities
+## 2. Architecture v1.1 Decision
 
-The Functional Specification defines three priority levels:
+The original specification modeled personal `Deck` resources and a discovery-first flow. That design was internally consistent but too narrow for the intended product vision.
 
-- **MVP**: core functionality required for an end-to-end deployable portfolio product.
-- **Phase 2**: UX, progress, social, and gamification enhancements after the MVP is stable.
-- **Advanced**: AI, automation, anti-abuse, and other optional capabilities.
+Architecture v1.1 introduces a unified Collection layer supporting:
 
-Implementation should prioritize the MVP learning loop before Phase 2 or Advanced work unless a task explicitly says otherwise.
+- official VocaForge collections;
+- IELTS-oriented collections;
+- TOEIC-oriented collections;
+- CEFR collections;
+- topic-based collections;
+- general curated collections;
+- learner-created collections;
+- later public/community sharing without creating a second content model.
 
-### MVP direction
+`Topic` and CEFR remain metadata/taxonomy. They do not replace Collection.
 
-The intended MVP includes:
+Examples:
 
-- Authentication, profile, and basic learning preferences.
-- Vocabulary discovery/detail, Topic and CEFR filters, My Vocabulary, and Decks.
-- Flashcards, Active Recall, and Spaced Repetition using Again/Hard/Good/Easy ratings.
-- Basic quizzes and review of incorrect answers.
-- Today Dashboard, daily goal, streak, and progress statistics.
-- Admin management for users, vocabulary, and topics, using deactivation where history must be preserved.
+- `IELTS Academic Essentials`
+- `TOEIC 600 Core Vocabulary`
+- `CEFR B1 Essentials`
+- `Technology Vocabulary`
+- learner-created `Frontend Developer Vocabulary`
 
-Google sign-in, richer gamification, leaderboard, writing practice, and AI features are not part of the current authentication task unless explicitly requested.
+The same Vocabulary may belong to multiple Collections.
 
-## 3. Current Technology Stack
+## 3. Core Domain Separation
+
+### Vocabulary
+
+`Vocabulary` is canonical learnable content. Meanings remain in `VocabularySense`; examples remain in `VocabularyExample`.
+
+### Collection
+
+`Collection` is the curated learning-content layer.
+
+Target Collection domain:
+
+- `Collection`
+- `CollectionVocabulary`
+- `UserCollection`
+
+These models are approved target architecture but are **not implemented until TECH-05 migration is completed**.
+
+### UserVocabulary
+
+`UserVocabulary` remains the global learner-specific state for a Vocabulary.
+
+A word in several Collections must still have only one learner SRS state:
+
+```text
+Collection A --\
+               -> Vocabulary X -> UserVocabulary(user, X)
+Collection B --/
+```
+
+Collection progress is derived from Collection membership plus `UserVocabulary`; Collection membership must not duplicate SRS state.
+
+## 4. Collection Ownership and Visibility
+
+Target ownership:
+
+- `SYSTEM`: official VocaForge collection; not owned by a learner.
+- `USER`: learner-created collection.
+
+Target visibility:
+
+- `PRIVATE`
+- `UNLISTED`
+- `PUBLIC`
+
+MVP should prioritize official/system collections and private learner collections. Public/community publishing and sharing may remain Phase 2 unless explicitly scheduled.
+
+## 5. Collection Learning Rules
+
+Joining a Collection should create/maintain a `UserCollection` relationship.
+
+Joining a large Collection must **not** require immediately creating `UserVocabulary` for every word.
+
+Preferred target behavior:
+
+`Join Collection -> select eligible CollectionVocabulary -> lazily ensure UserVocabulary -> LearningSession`
+
+Removing a Vocabulary from a Collection must not erase independent learner progress/history.
+
+Removing/leaving a Collection must not implicitly delete:
+
+- `UserVocabulary`
+- `ReviewLog`
+- LearningSession history
+- XP history
+
+## 6. Existing Learning Engine Status
+
+The repository already contains working learner infrastructure that should be preserved where possible:
+
+- Vocabulary catalog/search/filter/detail;
+- manual Add to Learning List;
+- `/learning` personal list;
+- protected learner guards;
+- `UserVocabulary` lifecycle foundation;
+- `LearningSession` / `LearningSessionItem` session mechanics.
+
+L-42/L-43 daily learning was implemented before the Collections-first architecture correction. Its session persistence, ownership, transaction and progress mechanics are reusable. The candidate source currently based on `UserVocabulary.NEW` is **not the final Collections-first candidate-source architecture** and must be refactored only after the Collection domain exists.
+
+## 7. Technology Stack
+
+Current stack:
 
 - Next.js
 - TypeScript
@@ -48,245 +137,88 @@ Google sign-in, richer gamification, leaderboard, writing practice, and AI featu
 - shadcn/ui
 - Better Auth
 - Prisma 7.9.1
-- PostgreSQL hosted on Neon
+- PostgreSQL on Neon
 - Zod
-- Vercel target deployment
+- Netlify deployment
 
-Do not replace these technologies unless a task explicitly requests an architectural change.
+Do not replace these technologies unless explicitly requested.
 
-## 4. Current Verified Development State
+## 8. Current Implemented Database Source of Truth
 
-The following foundation has already been completed and should not be recreated:
-
-- Next.js application initialized.
-- Neon PostgreSQL project/database configured.
-- Prisma configured.
-- Current Prisma schema contains 29 models.
-- Initial Prisma migration already applied successfully.
-- Prisma Client generated successfully.
-- Application -> Prisma -> Neon connection tested successfully.
-- Better Auth installed and configured with the Prisma adapter.
-- Better Auth IDs configured as UUIDs.
-- Email/password authentication enabled.
-- Better Auth catch-all API route configured at `/api/auth/[...all]`.
-- `GET /api/auth/get-session` tested successfully.
-
-Verified unauthenticated behavior:
-
-```json
-null
-```
-
-This `null` response is expected when no session exists and confirms that the Better Auth API route is reachable.
-
-## 5. Current Authentication State
-
-Authentication library: **Better Auth**.
-
-Current authentication scope:
-
-- Email/password is enabled.
-- Prisma adapter is in use.
-- IDs use UUID.
-- Session handling is provided by Better Auth.
-- Google OAuth is planned for a later phase and is not yet part of the current implementation.
-
-Important implementation files should be inspected before auth changes:
-
-- `src/lib/prisma.ts`
-- `src/lib/auth.ts`
-- `src/lib/auth-client.ts`
-- `src/app/api/auth/[...all]/route.ts`
-- `prisma/schema.prisma`
-
-Current next milestone:
-
-`Register -> Login -> Authenticated Session -> Protected Dashboard -> Logout`
-
-Expected behavior for this milestone:
-
-1. Guest can register with valid email/password data.
-2. Guest can log in with valid credentials.
-3. Successful authentication creates/uses a Better Auth session.
-4. Unauthenticated users cannot access protected dashboard routes.
-5. Authenticated users can access the protected dashboard.
-6. Logout terminates the current session and protected routes become inaccessible again.
-
-Features such as Google OAuth, forgot/reset password, and email verification belong to the broader functional scope, but they should only be implemented when specifically scheduled.
-
-## 6. Database Source of Truth
-
-The live application schema is:
+The runtime schema currently implemented is:
 
 `prisma/schema.prisma`
 
-It is the source of truth for the current database structure used by the application.
+It still contains the older `Deck` / `DeckVocabulary` domain and `DECK` session/quiz source enums.
 
-The current Prisma schema contains **29 models**:
+This is expected until TECH-05 is implemented.
 
-1. User
-2. Session
-3. Account
-4. Verification
-5. Topic
-6. Vocabulary
-7. VocabularySense
-8. VocabularyExample
-9. VocabularyCollocation
-10. VocabularyRelation
-11. VocabularyTopic
-12. UserLearningPreference
-13. UserInterestedTopic
-14. PlacementTestAttempt
-15. UserVocabulary
-16. Deck
-17. DeckVocabulary
-18. LearningSession
-19. LearningSessionItem
-20. ReviewLog
-21. QuizAttempt
-22. QuizAttemptItem
-23. WritingAttempt
-24. XpTransaction
-25. Achievement
-26. UserAchievement
-27. UserDailyStat
-28. Notification
-29. AdminAuditLog
+Current Prisma schema and applied migrations remain authoritative for what physically exists in the database today.
 
-### Important authentication-schema note
+Current Collection documentation describes the **approved target architecture**, not already-applied database state.
 
-Older/reference database documents may describe authentication with tables such as `oauth_accounts` and `auth_tokens`.
+Never execute reference SQL directly as a migration.
 
-The current Prisma implementation has already been adapted for Better Auth and uses the Better Auth-compatible core models/tables:
+## 9. Authentication
 
-- `User` / `users`
-- `Session` / `sessions`
-- `Account` / `accounts`
-- `Verification` / `verifications`
+VocaForge uses Better Auth with Prisma.
 
-If the older SQL/ERD conflicts with the current Prisma schema on authentication structure, **do not change Prisma back to the older auth design**. Inspect the existing Better Auth implementation first. The current Prisma schema and working application implementation take precedence for runtime schema details.
+Current core auth models are:
 
-Do not recreate, reset, or destructively migrate the database simply to make older reference documents match the current Better Auth schema.
+- `User`
+- `Session`
+- `Account`
+- `Verification`
 
-## 7. Core Domain Rules
+Historical references describing `oauth_accounts` or `auth_tokens` do not override the working Better Auth schema.
 
-The following rules come from the current Functional Specification and ERD and must be preserved unless requirements are intentionally revised.
+Existing implemented authentication includes email/password registration/login/session, verification/recovery milestones, password change, protected routes and logout. Google OAuth remains deferred.
 
-### Vocabulary lifecycle
+## 10. Vocabulary and Learning Invariants
 
-Vocabulary learning state follows:
+- Vocabulary lifecycle: `NEW -> LEARNING -> REVIEWING -> MASTERED`.
+- `UserVocabulary` stores current per-user SRS state.
+- `ReviewLog` is append-oriented historical review data.
+- `Total Learned Vocabulary = LEARNING + REVIEWING + MASTERED`.
+- Browsing Dictionary, opening Vocabulary detail, or opening Collection detail does not increment Total Learned.
+- Vocabulary <-> Topic remains many-to-many through `VocabularyTopic`.
+- Topic and CEFR are metadata; Collection is curated learning content.
+- Shared content referenced by learner history should normally be deactivated instead of hard-deleted.
+- Weekly/monthly leaderboard is derived from time-windowed XP/activity; permanent weekly/monthly rank should not be stored on `User`.
 
-`NEW -> LEARNING -> REVIEWING -> MASTERED`
+## 11. Documentation Hierarchy
 
-`MASTERED` is not necessarily permanent. If a learner forgets a word, the SRS policy may return it to a denser review schedule.
+For implementation decisions use:
 
-### User vocabulary is the SRS source of truth
+1. explicit current task;
+2. verified implementation + `prisma/schema.prisma` for what exists now;
+3. this `PROJECT_CONTEXT.md`;
+4. `docs/COLLECTION_ARCHITECTURE.md` for current Collection decisions;
+5. `docs/REQUIREMENTS.md`, `docs/DATABASE.md`, `docs/AUTH.md`;
+6. `docs/decisions/`;
+7. `docs/references/` only as historical/reference material.
 
-`UserVocabulary` is the core User <-> Vocabulary relationship for a learner's current learning/SRS state.
+If a historical reference conflicts with v1.1 current docs, v1.1 current docs win for product direction. If current docs conflict with the implemented runtime schema, treat that as a planned migration difference rather than silently pretending the migration already occurred.
 
-It stores current state such as learning status and review scheduling information. Vocabulary content itself must not be used to store per-user learning progress.
+## 12. Current Product Roadmap
 
-### Review history
+Recommended order after Architecture v1.1:
 
-`ReviewLog` is append-oriented historical review data. It records review actions and should not replace the current state stored in `UserVocabulary`.
+1. **TECH-05 — Collection Domain + migration readiness/implementation**
+2. Collection MVP:
+   - Explore Collections
+   - Collection Detail
+   - Save / Join Collection
+   - My Collections
+   - Create/manage private learner Collection
+   - Study by Collection
+3. Bootstrap initial official/system Collections.
+4. Refactor L-42 candidate source to Collection-first learning.
+5. Continue learning UX, Hint/Skip as appropriate.
+6. Flashcard / SRS Review.
+7. Quiz.
+8. Today Dashboard / Progress.
+9. Admin official Collection management.
+10. Phase 2 community publish/share, gamification and advanced features.
 
-### Total Learned Vocabulary
-
-`Total Learned Vocabulary = LEARNING + REVIEWING + MASTERED`
-
-Simply viewing a vocabulary detail page or browsing vocabulary must **not** increase this metric.
-
-### Topics and decks
-
-- Vocabulary <-> Topic is many-to-many through `VocabularyTopic`.
-- Deck <-> Vocabulary is many-to-many through `DeckVocabulary`.
-- Removing a vocabulary from a deck must not automatically erase the learner's vocabulary learning history.
-
-### Shared content deletion
-
-Shared vocabulary/topic content with existing learning history should normally be deactivated rather than hard-deleted, so historical learner data is not broken.
-
-### Leaderboard and XP
-
-- Weekly/monthly ranking should be derived from time-windowed XP/activity rather than a permanent rank stored on `User`.
-- All-time ranking may use cumulative learning metrics and XP.
-- `UserDailyStat` is a derived/cache-style summary for dashboard, streak, and heatmap use; event/history tables remain authoritative for underlying activity.
-
-Leaderboard is Phase 2 unless a task explicitly brings it forward.
-
-## 8. Database Connections and Secrets
-
-Database environment responsibilities:
-
-- `DATABASE_URL` -> pooled Neon connection used at application runtime.
-- `DIRECT_URL` -> direct Neon connection used for Prisma migration workflows.
-
-Environment variable values are secrets.
-
-Never print, copy into documentation, expose to client code, or commit secret values from `.env` or related environment files.
-
-## 9. Documentation Hierarchy
-
-Use project sources in this order when implementing code:
-
-1. **Current task requirements** -- the explicit task being implemented.
-2. **Current working implementation and `prisma/schema.prisma`** -- source of truth for code/runtime/schema details already verified to work.
-3. **`docs/PROJECT_CONTEXT.md`** -- stable summary of project decisions and current progress.
-4. **`docs/REQUIREMENTS.md`, `docs/DATABASE.md`, `docs/AUTH.md`** -- focused project documentation when present.
-5. **Original documents under `docs/references/`** -- detailed product and historical design references.
-
-Original/reference documents currently available include:
-
-- Functional Specification for the Vocabulary Learning Platform.
-- Vocabulary Learning Platform ERD.
-- PostgreSQL DDL/reference schema.
-
-If a reference document conflicts with verified current implementation, do not silently rewrite working code. Determine whether the difference is intentional/current (for example, the Better Auth schema adaptation) and report material ambiguities before making schema-level or destructive changes.
-
-## 10. Current Roadmap
-
-### Completed foundation
-
-`Next.js -> Neon -> Prisma -> Initial Migration -> Prisma Client -> Better Auth API`
-
-### Completed authentication milestones
-
-Email/password registration, email verification, login/session handling, password
-recovery, authenticated password change, protected Dashboard access, and logout are
-implemented. Google OAuth remains deferred.
-
-### Product development direction
-
-After authentication, continue toward the MVP learning loop:
-
-`Onboarding / Preferences -> Vocabulary Discovery -> My Vocabulary / Decks -> Learning / Flashcards -> SRS Reviews -> Quiz -> Today Dashboard / Progress -> Admin MVP`
-
-The initial onboarding foundation is implemented on `/onboarding`: current CEFR level,
-daily vocabulary goal, and active Topic interests are saved atomically before
-`onboardingCompletedAt` is set. Completed learners can update those same values on
-`/settings/learning`. Placement testing and later preference fields remain outside this
-milestone. See `docs/ONBOARDING.md` and `docs/LEARNING_PREFERENCES.md`.
-
-The initial Topic catalog is defined by the Functional Specification as Education,
-Environment, Technology, Health, Work, and Society. A repository bootstrap command is
-available in dry-run and explicit apply modes; it is non-destructive and is not part of
-the production build.
-
-The initial Vocabulary content baseline is stored as the VocaForge Internal Editorial
-Catalog. Version 1 contains 120 SYSTEM Vocabulary entries, evenly assigned across the six
-approved Topics, with original Vietnamese meanings and no invented IPA/audio metadata.
-Its bootstrap command is dry-run by default and requires explicit reviewed approval
-before production apply. See `docs/VOCABULARY_CATALOG.md`.
-
-Phase 2 and Advanced features should follow only after the core MVP is stable or when explicitly prioritized.
-
-## 11. Current Task Boundary
-
-The Sprint 3 learner foundation includes onboarding plus L-08 View Profile and L-09 Edit
-Profile. Profile routes reuse the existing authentication/session guards, derive metrics
-from current learning data, and permit only display-name updates. L-116 adds separate
-editing for CEFR level, daily vocabulary goal, and active Topic interests on
-`/settings/learning`. Placement testing, IELTS targets, study-time preferences,
-avatar/email changes, and the vocabulary-learning/SRS flow remain separate future
-tasks. See `docs/PROFILE.md` and `docs/LEARNING_PREFERENCES.md`.
+Do not build deeper features on assumptions from the obsolete Deck/Dictionary-first primary flow when the task depends on Collection semantics.
