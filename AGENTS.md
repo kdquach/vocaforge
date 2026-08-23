@@ -1,12 +1,14 @@
 # VocaForge - Codex Project Instructions
 
-## Project
+## Current Architecture Notice
 
-VocaForge is a web-based English vocabulary learning platform.
+VocaForge architecture version **1.1** adopts a **Collections-first vocabulary learning architecture**.
 
-Before changing code, inspect the existing implementation and the relevant project
-documentation. Do not assume a feature is missing only because it appears in a task or
-document.
+The previous Dictionary/Deck-first product direction is historical for new product decisions. The current core learning flow is:
+
+`Explore Collections -> View Collection -> Save / Join Collection -> Study Collection -> Learning Session -> Review / SRS / Progress`
+
+The Vocabulary Catalog remains available as **Dictionary / Explore Vocabulary** and manual vocabulary addition remains supported as a secondary path. They are not the primary learning entry point.
 
 ## Required Context
 
@@ -14,49 +16,38 @@ For every implementation task:
 
 1. Read this `AGENTS.md`.
 2. Read `docs/PROJECT_CONTEXT.md`.
-3. Read only the additional focused documentation relevant to the task.
+3. Read only additional focused documentation relevant to the task.
 4. Inspect the existing implementation before modifying it.
-5. Inspect `package.json` before adding/replacing dependencies or choosing verification
-   commands.
+5. Inspect `package.json` before adding/replacing dependencies or choosing verification commands.
 
 Task-specific documentation:
 
-- Authentication work -> `docs/AUTH.md`
-- Database/data-model work -> `docs/DATABASE.md`
+- Collection/product architecture -> `docs/COLLECTION_ARCHITECTURE.md`
+- Authentication -> `docs/AUTH.md`
+- Database/data-model -> `docs/DATABASE.md`
 - Business rules/features -> `docs/REQUIREMENTS.md`
-- Original project sources -> `docs/references/`
+- Architecture decisions -> `docs/decisions/`
+- Historical/original sources -> `docs/references/`
 
 For database work, always inspect:
 
 - `prisma/schema.prisma`
 - relevant files under `prisma/migrations/`
 
-For auth work, inspect at minimum when present:
-
-- `src/lib/prisma.ts`
-- `src/lib/auth.ts`
-- `src/lib/auth-client.ts`
-- `src/app/api/auth/[...all]/route.ts`
-- `prisma/schema.prisma`
-
-If documentation and the current verified implementation conflict in a way that changes
-business behavior or database design, do not silently choose a new architecture. Explain
-the material conflict before making schema-level or destructive changes.
-
 ## Source Hierarchy
 
 Use sources in this order:
 
 1. Explicit current task from the user.
-2. Current verified implementation and `prisma/schema.prisma` for working runtime/schema
-   details.
+2. Current verified implementation and `prisma/schema.prisma` for runtime/schema details already implemented.
 3. `docs/PROJECT_CONTEXT.md`.
-4. Relevant focused docs: `docs/REQUIREMENTS.md`, `docs/DATABASE.md`, `docs/AUTH.md`.
-5. Original documents under `docs/references/`.
+4. `docs/COLLECTION_ARCHITECTURE.md` for Collection-domain decisions.
+5. Relevant focused docs: `docs/REQUIREMENTS.md`, `docs/DATABASE.md`, `docs/AUTH.md`.
+6. Historical/reference documents under `docs/references/`.
 
-The original Functional Specification remains authoritative for the intended product
-scope and function priorities. The current Prisma schema is authoritative for the
-runtime database structure already adapted to Better Auth.
+Documents under `docs/references/` may describe the old Deck/Dictionary-first architecture and older auth tables. They are historical references only when they conflict with current v1.1 documentation.
+
+If current documentation and verified implementation conflict in a way that changes business behavior or database design, do not silently choose a new architecture. Report the material conflict before schema-level or destructive changes.
 
 ## Technology Stack
 
@@ -69,180 +60,145 @@ runtime database structure already adapted to Better Auth.
 - Prisma 7.9.1
 - PostgreSQL on Neon
 - Zod
-- Vercel target deployment
+- Netlify deployment target
 
 Do not replace these technologies unless explicitly requested.
 
-## Product Priorities
+## Collections-first Domain Rules
 
-The Functional Specification uses:
+### Canonical vocabulary content
 
-- MVP: core end-to-end product.
-- Phase 2: enhancements after MVP.
-- Advanced: optional AI/automation/anti-abuse capabilities.
+`Vocabulary` remains the canonical vocabulary/content entity.
 
-Keep implementation scoped to the current task. Do not implement Phase 2/Advanced work
-merely because related schema/models already exist.
+`VocabularySense` remains the source of meanings/definitions. `VocabularyExample` stores examples. `Topic` and CEFR remain taxonomy/metadata.
 
-## Authentication
+### Collection layer
 
-VocaForge uses Better Auth.
+The target Collection domain separates:
 
-Current decisions:
+- `Collection`: curated set of Vocabulary.
+- `CollectionVocabulary`: Vocabulary membership/order inside a Collection.
+- `UserCollection`: learner relationship with a Collection.
+- `UserVocabulary`: the learner's global per-word learning/SRS state.
 
-- Email/password authentication is enabled.
-- Better Auth uses the Prisma adapter.
-- IDs use UUID.
-- Better Auth API is served through `/api/auth/[...all]`.
-- `/api/auth/get-session` has already been verified.
-- The live auth schema uses `User`, `Session`, `Account`, and `Verification`.
-- Google OAuth is deferred.
+A Vocabulary may appear in multiple Collections, but a learner must still have only one `UserVocabulary(userId, vocabularyId)` state for that Vocabulary.
 
-Do not:
+### Collection ownership
 
-- replace Better Auth;
-- build a second custom JWT/session system;
-- regenerate the authentication schema casually;
-- run `npx auth generate` unless explicitly requested and justified;
-- store plaintext passwords;
-- add Google OAuth unless the task explicitly requests it.
+Collections may be:
 
-Use `docs/AUTH.md` for current auth milestone boundaries and expected flow.
+- `SYSTEM`: official VocaForge content such as IELTS, TOEIC, CEFR, topic-based and general collections.
+- `USER`: learner-created collections. MVP may remain private; public/community publishing is later scope unless explicitly requested.
 
-## Database
+A learner must never be able to impersonate SYSTEM ownership.
 
-The live schema is `prisma/schema.prisma` and currently contains 29 models.
+### Collection learning
 
-Important database facts:
+The intended primary learning source is Collection-based.
 
-- Initial migration has already been applied.
-- Prisma Client has already been generated.
-- `DATABASE_URL` is the pooled Neon runtime connection.
-- `DIRECT_URL` is the direct Neon migration connection.
-- Older ERD/SQL references use `oauth_accounts` and `auth_tokens`; the current Better
-  Auth-adapted Prisma schema instead uses `users`, `sessions`, `accounts`, and
-  `verifications`.
+The existing L-42 implementation was created before Architecture v1.1 and currently selects from `UserVocabulary.NEW`. Treat that logic as reusable session infrastructure, not the final candidate-source architecture.
 
-Never expose, print, copy, or commit secret values from environment files.
+Do not refactor L-42 unless the current task explicitly requests the Collection-first refactor.
+
+Joining a Collection should not require bulk-creating `UserVocabulary` rows for every Collection word. The preferred target behavior is lazy creation/tracking when a word becomes part of the learner's actual learning flow.
+
+Removing a Vocabulary from a Collection must not delete independent learner progress/history such as `UserVocabulary`, `ReviewLog`, XP, or LearningSession history.
+
+## Existing Functionality to Preserve
+
+Do not unnecessarily rewrite working functionality around:
+
+- Better Auth and protected learner guards
+- Vocabulary / VocabularySense / VocabularyExample
+- Topic / VocabularyTopic
+- UserVocabulary
+- LearningSession / LearningSessionItem
+- ReviewLog
+- Vocabulary catalog/detail
+- Manual add-to-learning flow
+
+The existing Dictionary/manual-add flow remains valid as a secondary feature.
+
+## Database Safety
+
+`prisma/schema.prisma` is the authoritative schema that is actually implemented now.
+
+The Collection models described in current docs are **target architecture until TECH-05 migration is reviewed and applied**.
+
+Do not assume `Collection`, `CollectionVocabulary`, or `UserCollection` already exist in the database before the migration is implemented.
+
+Never execute reference SQL files directly as migrations.
 
 Do not:
 
 - run `prisma migrate reset`;
 - drop/recreate the database;
 - delete existing migrations;
-- rewrite working Prisma auth models to match the older ERD/SQL;
-- make unrelated schema changes as part of a UI/feature task.
+- rewrite working Better Auth models to match historical ERD/SQL;
+- expose or commit secrets.
 
-Before changing `prisma/schema.prisma`, determine whether the requested behavior truly
-requires a schema change. If a material/destructive schema change is necessary, explain
-it before performing destructive actions.
+Before schema changes:
 
-## Core Business Rules
+1. inspect current Prisma schema;
+2. inspect relevant migrations and persisted-data risk;
+3. design a backward-compatible migration plan;
+4. verify Deck/LearningSession/Quiz compatibility;
+5. only then implement an explicitly requested migration.
+
+## Core Learning Rules
 
 - Vocabulary lifecycle: `NEW -> LEARNING -> REVIEWING -> MASTERED`.
-- `MASTERED` may return to a denser review schedule after a lapse.
-- `UserVocabulary` is the source of truth for current learner-specific SRS state.
-- `ReviewLog` is historical review data and should be append-oriented.
+- `UserVocabulary` is the source of truth for learner-specific current SRS state.
+- `ReviewLog` is append-oriented historical review data.
 - `Total Learned Vocabulary = LEARNING + REVIEWING + MASTERED`.
-- Browsing/searching/opening vocabulary detail does not increment Total Learned.
-- Vocabulary <-> Topic is many-to-many through `VocabularyTopic`.
-- Deck <-> Vocabulary is many-to-many through `DeckVocabulary`.
-- Removing vocabulary from a deck must not erase independent learner progress/history.
-- Shared content with learner history should normally be deactivated rather than
-  hard-deleted.
-- Weekly/monthly leaderboard ranking is derived from time-windowed activity/XP rather
-  than stored as permanent rank on `User`.
-- `UserDailyStat` is derived/cache-style data; underlying events/history remain the
-  authoritative activity records.
+- Browsing/searching/opening Dictionary or Collection detail does not increment Total Learned.
+- Vocabulary <-> Topic remains many-to-many through `VocabularyTopic`.
+- Collection membership and learner learning state are different concepts.
+- Shared content with learner history should normally be deactivated instead of hard-deleted.
+- Weekly/monthly leaderboard ranking is derived from time-windowed activity/XP rather than permanent rank fields.
 
-Read `docs/REQUIREMENTS.md` and `docs/DATABASE.md` before changing these rules.
+Read `docs/REQUIREMENTS.md`, `docs/DATABASE.md`, and `docs/COLLECTION_ARCHITECTURE.md` before changing these rules.
 
 ## Engineering Rules
 
-- Use TypeScript properly; avoid `any` unless there is a justified reason.
+- Use TypeScript properly; avoid `any` without justification.
 - Follow existing project structure, naming, formatting, and component conventions.
-- Reuse existing utilities/components before creating duplicates.
-- Prefer server-side authentication/authorization for protected routes/data when
-  appropriate; client state alone is not access control.
+- Reuse utilities/components before creating duplicates.
+- Prefer server-side authentication/authorization for protected data/actions.
 - Validate untrusted input.
 - Do not expose server secrets to client components or logs.
-- Do not add dependencies when the existing stack already provides the capability.
-- Keep changes scoped to the requested feature.
+- Avoid unnecessary dependencies and broad upgrades.
+- Keep changes scoped to the current task.
 - Do not rewrite unrelated working code.
 - Preserve user-owned/private-resource authorization boundaries.
 - For admin features, enforce role checks server-side.
-
-## Dependency Rules
-
-Before adding a dependency:
-
-1. Inspect `package.json` and existing code.
-2. Confirm the capability is not already available.
-3. Prefer existing project dependencies and conventions.
-4. Avoid broad dependency upgrades during a scoped feature task unless required.
 
 ## Git Safety
 
 Preserve existing user changes.
 
-Never run destructive Git commands over user work, including:
+Never use destructive Git operations over user work, including hard reset or destructive checkout/restore.
 
-- `git reset --hard`
-- destructive checkout/restore operations
+Create commits only when the task explicitly requests them. Stage only task-related files.
 
-Do not create commits unless explicitly requested.
-
-Inspect the final diff and ensure unrelated files were not modified.
-
-## Database and Secret Safety
-
-Never expose `.env` secret values in output, documentation, test fixtures, screenshots,
-or committed code.
-
-Do not use destructive database actions simply to make tests or local development easier.
-Prefer non-destructive verification against the existing project setup.
+Do not push or deploy unless explicitly instructed.
 
 ## Verification
 
 After implementation:
 
-1. Identify the repository's actual scripts from `package.json`.
-2. Run the relevant available lint/type/build/test checks for the changed area.
+1. Identify actual scripts from `package.json`.
+2. Run relevant lint/type/build/test checks for the changed area.
 3. Fix problems caused by the implementation.
 4. Inspect the final diff.
-5. If a check cannot run because of an external/manual prerequisite, report the exact
-   blocker without pretending the check passed.
+5. Report external/manual blockers exactly instead of pretending checks passed.
 
-Do not invent script names that are not present in `package.json`.
+## Current Engineering Milestone
 
-## Definition of Done
+Architecture v1.1 introduces a Collection domain before deeper learning/SRS expansion.
 
-A task is complete only when:
+Current high-level order:
 
-1. Requested behavior is implemented end-to-end within the agreed scope.
-2. Existing architecture and product rules are respected.
-3. Relevant validation, loading, empty, and error states are handled where applicable.
-4. Authentication/authorization is enforced at the correct boundary.
-5. Relevant checks pass, or remaining failures are clearly explained.
-6. No unrelated working code or user changes were overwritten.
-7. The final response reports:
-   - what was implemented;
-   - files created/modified;
-   - verification performed;
-   - any remaining/manual steps.
+`TECH-05 Collection Domain -> Collection MVP -> Collection-based learning-source refactor -> Learning / SRS -> Quiz -> Progress -> Admin`
 
-## Current Milestone
-
-At the time these instructions were prepared, the next engineering milestone is:
-
-`Register -> Login -> Authenticated Session -> Protected Dashboard -> Logout`
-
-For that milestone:
-
-- reuse the existing Better Auth foundation;
-- do not redesign the database;
-- do not add Google OAuth;
-- do not bundle email verification or password recovery unless explicitly requested;
-- implement useful validation/loading/error states;
-- prefer server-side route/data protection where appropriate;
-- verify the complete login/logout/protected-route behavior.
+Do not continue building deeper Hint/Skip/Review/SRS features on the old source-selection assumptions when a scheduled task requires Collection-first behavior.
