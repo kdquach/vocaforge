@@ -1,286 +1,286 @@
 # VocaForge Database Guide
 
-## 1. Source of Truth
+**Architecture version:** 1.1 — Collections-first  
+**Status:** CURRENT
 
-The live application schema is:
+## 1. Implemented Runtime Source of Truth
+
+The schema currently implemented by the application is:
 
 `prisma/schema.prisma`
 
-It is the source of truth for the current runtime database structure.
+It remains the source of truth for what physically exists in the database today.
 
-Reference database documents are kept under `docs/references/`, including the older
-ERD and PostgreSQL DDL. They are valuable for domain intent, relationships, indexes, and
-business rules, but they do not override intentional changes already made in the live
-Prisma schema.
+Important: Architecture v1.1 introduces a target Collection domain, but those Collection models are **not implemented until TECH-05 migration is reviewed and applied**.
 
-Most importantly, the older ERD/SQL authentication design used `oauth_accounts` and
-`auth_tokens`. The live Prisma schema has already been adapted for Better Auth and uses
-`users`, `sessions`, `accounts`, and `verifications` instead. Do not revert this change.
+Do not assume `Collection`, `CollectionVocabulary`, or `UserCollection` already exist simply because they appear in this document.
 
 ## 2. Platform
 
-- Database: PostgreSQL hosted on Neon.
-- ORM: Prisma 7.9.1.
-- IDs: UUID for primary domain/auth entities.
-- Initial migration has already been applied.
-- Prisma Client has already been generated.
-- Current schema contains 29 Prisma models.
+- PostgreSQL hosted on Neon
+- Prisma 7.9.1
+- UUID domain/auth identifiers
+- Better Auth with Prisma adapter
+- existing migration history must be preserved
 
 Connection responsibilities:
 
-- `DATABASE_URL`: pooled Neon connection used at application runtime.
-- `DIRECT_URL`: direct Neon connection used for migration workflows.
+- `DATABASE_URL`: pooled runtime connection
+- `DIRECT_URL`: direct migration connection
 
-Never copy, print, document, or commit actual secret values from environment files.
+Never print, copy, document or commit actual secret values.
 
-## 3. Current Model Inventory
+## 3. Current Implemented Model Inventory
 
-### Identity / authentication
+The current runtime schema still contains the pre-v1.1 Deck domain.
 
-1. `User` -> `users`
-2. `Session` -> `sessions`
-3. `Account` -> `accounts`
-4. `Verification` -> `verifications`
+Important current models include:
 
-### Vocabulary content
+- `User`
+- `Session`
+- `Account`
+- `Verification`
+- `Topic`
+- `Vocabulary`
+- `VocabularySense`
+- `VocabularyExample`
+- `VocabularyTopic`
+- `UserLearningPreference`
+- `UserInterestedTopic`
+- `UserVocabulary`
+- `Deck`
+- `DeckVocabulary`
+- `LearningSession`
+- `LearningSessionItem`
+- `ReviewLog`
+- `QuizAttempt`
+- `QuizAttemptItem`
+- progress/gamification/admin models
 
-5. `Topic`
-6. `Vocabulary`
-7. `VocabularySense`
-8. `VocabularyExample`
-9. `VocabularyCollocation`
-10. `VocabularyRelation`
-11. `VocabularyTopic`
-
-### Learner profile / onboarding
-
-12. `UserLearningPreference`
-13. `UserInterestedTopic`
-14. `PlacementTestAttempt`
-
-### Personal learning / SRS
-
-15. `UserVocabulary`
-16. `Deck`
-17. `DeckVocabulary`
-18. `LearningSession`
-19. `LearningSessionItem`
-20. `ReviewLog`
-
-### Quiz / writing
-
-21. `QuizAttempt`
-22. `QuizAttemptItem`
-23. `WritingAttempt`
-
-### Gamification / progress
-
-24. `XpTransaction`
-25. `Achievement`
-26. `UserAchievement`
-27. `UserDailyStat`
-
-### Notifications / administration
-
-28. `Notification`
-29. `AdminAuditLog`
+`Deck` / `DeckVocabulary`, `SessionSource.DECK`, and Deck-scoped quiz/session relations are expected to remain until TECH-05 handles migration/compatibility.
 
 ## 4. Authentication Schema
 
-### User
+The current working auth design uses Better Auth models:
 
-`User` is both the Better Auth user record and the VocaForge domain user.
+- `User`
+- `Session`
+- `Account`
+- `Verification`
 
-Important fields include:
+Older reference ERD/SQL may describe `oauth_accounts` and `auth_tokens`. Do not rewrite the current Better Auth schema to match historical references.
 
-- UUID `id`
-- `name` mapped to `display_name`
-- unique `email`
-- `emailVerified`
-- optional `image`
-- `role`: `LEARNER | ADMIN`
-- `status`: `ACTIVE | SUSPENDED | DEACTIVATED`
-- onboarding/leaderboard/domain metadata
+## 5. Stable Domain Invariants
 
-Do not create a separate application user table for authentication.
+### Vocabulary content
 
-### Session
+`Vocabulary` stores canonical vocabulary content and must not contain learner-specific SRS state.
 
-`Session` stores Better Auth session state, including a unique token, expiry, optional IP
-address and user agent, and the owning user relation.
+Meanings/definitions remain in `VocabularySense`; examples remain in `VocabularyExample`.
 
-Session lifecycle should be managed through Better Auth APIs rather than custom token
-tables added by application code.
+### UserVocabulary
 
-### Account
-
-`Account` stores Better Auth provider/account data. For email/password authentication,
-the credential belongs to the auth account record. Passwords must be handled by Better
-Auth and stored as hashes, never as plaintext or copied into `User`.
-
-The pair `(providerId, accountId)` is unique.
-
-### Verification
-
-`Verification` stores Better Auth verification values with an identifier and expiry.
-Use Better Auth mechanisms for verification/password-recovery workflows when those
-features are implemented; do not recreate the older `auth_tokens` design beside it.
-
-## 5. Domain Relationships and Invariants
-
-### Vocabulary content versus learner state
-
-`Vocabulary` stores shared or learner-owned vocabulary content. It must not contain a
-learner's SRS/progress state.
-
-`UserVocabulary` is the User <-> Vocabulary relationship and the source of truth for the
-current learner-specific state, including:
-
-- `status`
-- favorite flag
-- current SRS schedule
-- interval/ease data
-- learning/review counts
+`UserVocabulary` remains the User <-> Vocabulary source of truth for current learner learning/SRS state.
 
 The lifecycle is:
 
 `NEW -> LEARNING -> REVIEWING -> MASTERED`
 
+A Vocabulary appearing in multiple Collections must still have only one `UserVocabulary(userId, vocabularyId)` state for that learner.
+
 ### Review history
 
-`ReviewLog` records historical review events and before/after scheduling values. It is
-historical data, not the current-state replacement for `UserVocabulary`.
+`ReviewLog` is append-oriented historical review data. It must not replace current state stored in `UserVocabulary`.
 
-For a rating operation, update current SRS state and append the review history in a
-single transaction when practical so they cannot diverge.
+### Topic metadata
 
-### Vocabulary structure
+Vocabulary <-> Topic remains many-to-many through `VocabularyTopic`.
 
-- A `Vocabulary` can have multiple senses, examples, collocations, and relations.
-- Vocabulary <-> Topic is many-to-many through `VocabularyTopic`.
-- `VocabularyRelation` models synonym, antonym, word-family, and related-word links.
-- The internal Vocabulary catalog uses deterministic application-level identities for
-  idempotent bootstrap because the current schema does not define a unique
-  `word + partOfSpeech` constraint. Bootstrap conflicts must stop rather than overwrite
-  SYSTEM or USER content silently; see `docs/VOCABULARY_CATALOG.md`.
+Topic and CEFR are taxonomy/metadata, not substitutes for Collection.
 
-### Learner interests
+## 6. Architecture v1.1 Target Collection Domain
 
-User <-> Topic interest is many-to-many through `UserInterestedTopic`.
+The approved target domain introduces:
 
-### Decks
+### Collection
 
-- A learner owns decks.
-- Deck <-> Vocabulary is many-to-many through `DeckVocabulary`.
-- Removing a word from a deck must not implicitly delete its `UserVocabulary` progress.
-- Deleting a deck must not imply deleting the learner's vocabulary history.
+Purpose: curated learning-content unit.
 
-### Sessions and history
+Conceptual fields include:
 
-`LearningSession` and `LearningSessionItem` capture a learn/review/flashcard/quiz-oriented
-study session and its selected vocabulary items.
+- id
+- ownerUserId nullable
+- source: SYSTEM | USER
+- visibility: PRIVATE | UNLISTED | PUBLIC
+- kind such as GENERAL | IELTS | TOEIC | CEFR | TOPIC | CUSTOM
+- title
+- slug
+- description
+- optional target CEFR metadata
+- isActive
+- optional publishedAt
+- timestamps
 
-Historical records should not be mutated merely to reproduce current UI state.
+Exact Prisma field/enum names must be confirmed by TECH-05 against the current schema and migration constraints before implementation.
 
-### Quizzes
+### CollectionVocabulary
 
-`QuizAttempt` owns `QuizAttemptItem` records. Attempt data stores the user's submitted
-answers and result data so prior quiz history can be reviewed.
+Purpose: Collection <-> Vocabulary many-to-many membership with deterministic ordering.
 
-### XP
+Required invariants:
 
-`XpTransaction` is an auditable event ledger. `eventKey` is unique and is intended to
-prevent duplicate XP awards for the same logical event.
+- unique `(collectionId, vocabularyId)` membership;
+- stable item ordering;
+- removing membership must not erase `UserVocabulary` or history.
 
-Weekly/monthly ranking should query XP/activity by time window. Do not add a permanent
-weekly/monthly rank field to `User`.
+### UserCollection
 
-### Daily statistics
+Purpose: User <-> Collection membership/status.
 
-`UserDailyStat` is a derived/cache-style daily summary. Underlying learning/review/quiz/
-XP event history remains authoritative for the events that produced it.
+It must not duplicate per-word SRS state.
 
-## 6. Important Enums
+Possible membership states may include SAVED / ACTIVE / COMPLETED if justified by final TECH-05 design.
 
-- `UserRole`: `LEARNER`, `ADMIN`
-- `UserStatus`: `ACTIVE`, `SUSPENDED`, `DEACTIVATED`
-- `CefrLevel`: `A1` through `C2`
-- `VocabularySource`: `SYSTEM`, `USER`
-- `LearningStatus`: `NEW`, `LEARNING`, `REVIEWING`, `MASTERED`
-- `SessionType`: `LEARN`, `REVIEW`, `FLASHCARD`, `QUIZ`
-- `SessionStatus`: `IN_PROGRESS`, `COMPLETED`, `ABANDONED`
-- `SessionSource`: `TODAY`, `TOPIC`, `DECK`, `MANUAL`
-- `ReviewRating`: `AGAIN`, `HARD`, `GOOD`, `EASY`
+## 7. Collection Ownership Rules
 
-The full enum definitions in `prisma/schema.prisma` are authoritative.
+- SYSTEM Collection is official VocaForge content.
+- SYSTEM Collection must not be owned/impersonated by a normal learner.
+- USER Collection is learner-created.
+- MVP may default USER Collections to PRIVATE.
+- PUBLIC/UNLISTED community behavior is later scope unless explicitly implemented.
 
-## 7. Deletion and Data Preservation
+## 8. Lazy UserVocabulary Creation
 
-- Shared vocabulary/topic content with existing learning history should normally be
-  deactivated using its active/status field rather than hard-deleted.
-- Admin user suspension/deactivation should preserve data required for restoration and
-  historical integrity.
-- User-owned resources may use cascading relations where intentionally defined by the
-  live Prisma schema.
-- Do not alter `onDelete` behavior without inspecting all dependent models and the
-  associated product requirement.
+Joining/saving a Collection must not bulk-create `UserVocabulary` rows for every word.
 
-## 8. Query and Index Expectations
+Preferred target behavior:
 
-The schema already contains indexes/constraints for common operations including:
+`UserCollection -> eligible CollectionVocabulary -> selected for learning -> ensure UserVocabulary lazily -> LearningSessionItem`
 
-- user role/status filtering;
-- session user/expiry lookup;
-- vocabulary word and CEFR/POS filtering;
-- Topic/Vocabulary joins;
-- learner status/due/favorite vocabulary lookup;
-- learning/review/quiz history by learner/time;
-- XP time-window queries;
-- unread notification queries.
+This avoids creating thousands of unused learner-state rows for large Collections.
 
-Before adding a new index, inspect the current schema and the actual query pattern.
+## 9. LearningSession Migration Considerations
 
-## 9. Migration Safety
+Current runtime schema includes:
 
-The database is already initialized. Do not:
+- `SessionSource.DECK`
+- optional `deckId`
+- relation to `Deck`
+
+Architecture v1.1 needs Collection-scoped session context.
+
+TECH-05 must determine the safest compatibility strategy, for example:
+
+- add Collection relation/source while preserving old Deck fields during migration; or
+- migrate Deck data to Collection and later remove compatibility fields in a staged migration.
+
+Do not delete Deck/session history during this change.
+
+Existing LearningSession records must remain readable.
+
+## 10. Quiz Migration Considerations
+
+Current runtime quiz schema is also Deck-aware.
+
+TECH-05 must inspect:
+
+- QuizType / source enum values;
+- optional Deck relation;
+- existing persisted QuizAttempt records.
+
+Collection migration must preserve old quiz history and avoid invalidating historical foreign keys.
+
+## 11. Deck -> Collection Migration Policy
+
+No destructive Deck removal is approved yet.
+
+TECH-05A must determine and recommend one migration strategy after inspecting:
+
+- persisted Deck rows;
+- DeckVocabulary rows;
+- LearningSession deck references;
+- QuizAttempt deck references;
+- Prisma enum migration behavior;
+- current production/development environment.
+
+Preferred design goal is to unify personal Deck behavior under USER Collections without losing data.
+
+Do not rename/drop tables blindly.
+
+## 12. Data Preservation Rules
+
+Collection migration must preserve:
+
+- Vocabulary catalog and senses/examples;
+- UserVocabulary state;
+- ReviewLog history;
+- LearningSession / LearningSessionItem history;
+- quiz history;
+- XP transactions;
+- existing users/auth data.
+
+Removing a Vocabulary from a Collection must not delete independent learner progress/history.
+
+Shared/system content referenced by history should normally be deactivated instead of hard-deleted.
+
+## 13. Important Current Enums
+
+Current `prisma/schema.prisma` is authoritative for implemented enum values.
+
+Relevant current enums include:
+
+- `VocabularySource`: SYSTEM, USER
+- `LearningStatus`: NEW, LEARNING, REVIEWING, MASTERED
+- `SessionType`: LEARN, REVIEW, FLASHCARD, QUIZ
+- `SessionStatus`: IN_PROGRESS, COMPLETED, ABANDONED
+- `SessionSource`: TODAY, TOPIC, DECK, MANUAL
+- `QuizType`: PRACTICE, TOPIC, DECK, REVIEW
+
+Architecture v1.1 target docs propose Collection-compatible values, but TECH-05 must design safe enum migration rather than editing enums casually.
+
+## 14. Migration Safety
+
+Never:
 
 - run `prisma migrate reset`;
-- drop or recreate the database;
+- drop/recreate the database;
 - delete existing migrations;
-- run destructive SQL to make the reference ERD match Prisma;
-- run an auth schema generator that overwrites the integrated domain schema;
-- change the schema merely because an older reference file differs.
+- execute reference SQL directly against Neon;
+- rewrite Better Auth models from historical ERD;
+- perform destructive enum/table changes without reviewing persisted data and compatibility.
 
-Before changing `prisma/schema.prisma`:
+Before modifying `prisma/schema.prisma`:
 
-1. Confirm the requested feature genuinely requires a data-model change.
-2. Inspect affected relations and existing migrations.
-3. Determine whether the change is backward-compatible.
-4. Explain any material/destructive migration before performing it.
+1. inspect current models/enums/relations;
+2. inspect relevant migration history;
+3. inspect existing persistent Deck/session/quiz data read-only when environment is safe;
+4. design backward-compatible migration stages;
+5. explain destructive risks;
+6. only apply migration when explicitly requested and verified safe.
 
-For the current Register/Login/Session/Dashboard/Logout milestone, no database redesign
-is expected.
+## 15. Reference Files
 
-## 10. Derived Metrics
+Current architecture documentation:
 
-`Total Learned Vocabulary = LEARNING + REVIEWING + MASTERED`
+- `docs/PROJECT_CONTEXT.md`
+- `docs/REQUIREMENTS.md`
+- `docs/COLLECTION_ARCHITECTURE.md`
+- `docs/decisions/ADR-001-collections-first.md`
 
-Browsing, searching, filtering, or opening a vocabulary detail page must not increment
-this metric.
+Target/reference schema files may live under `docs/references/v1.1/`. They are design references only and are **not executable migrations**.
 
-Leaderboard, streak, dashboard, and daily summaries should be computed from the intended
-state/event sources rather than introducing redundant mutable counters without a clear
-consistency strategy.
+Historical files under `docs/references/legacy/` or older reference paths must not override current v1.1 decisions.
 
-## 11. Reference Hierarchy
+## 16. Reference Hierarchy
 
-For database implementation details:
+For database implementation:
 
-1. Explicit current task.
-2. Current `prisma/schema.prisma` and verified migrations.
-3. `docs/PROJECT_CONTEXT.md` and this file.
-4. `docs/references/Vocabulary_Learning_Platform_ERD.md`.
-5. `docs/references/vocabulary_learning_platform_postgresql.sql`.
+1. explicit current task;
+2. current `prisma/schema.prisma` + verified migrations;
+3. `docs/PROJECT_CONTEXT.md`;
+4. this file;
+5. `docs/COLLECTION_ARCHITECTURE.md`;
+6. ADRs;
+7. historical/reference ERD/SQL.
 
-If older ERD/SQL auth tables conflict with Better Auth models in Prisma, Prisma wins for
-the current runtime schema.
+If target docs differ from current Prisma, treat that difference as pending migration work rather than pretending the target is already deployed.
