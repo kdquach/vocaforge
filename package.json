@@ -17,6 +17,8 @@
     "test:vocabulary-filters": "node --experimental-strip-types --test tests/vocabulary-filters.test.mjs",
     "test:learning-status-filters": "node --experimental-strip-types --test tests/learning-status-filters.test.mjs",
     "test:vocabulary-detail": "node --experimental-strip-types --test tests/vocabulary-detail.test.mjs",
+    "test:daily-learning-session": "node --experimental-strip-types --test tests/daily-learning-session.test.mjs",
+    "test:learning-session-progress": "node --experimental-strip-types --test tests/learning-session-progress.test.mjs",
     "test:profile": "node --experimental-strip-types --test tests/profile.test.mjs",
     "test:learning-preferences": "node --experimental-strip-types --test tests/learning-preferences.test.mjs"
   },

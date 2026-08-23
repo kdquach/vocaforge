@@ -5,6 +5,11 @@ import type { LearningStatus } from "@/generated/prisma/client";
 
 import { AppHeader } from "@/components/app-header";
 import { BookOpenIcon, SearchIcon } from "@/components/icons";
+import { StartDailyLearningButton } from "@/components/learning/start-daily-learning-button";
+import {
+  DAILY_LEARNING_EMPTY_PARAM,
+  DAILY_LEARNING_EMPTY_VALUE,
+} from "@/lib/daily-learning-session";
 import { getProtectedLearnerRedirect } from "@/lib/learner-access";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/server-auth";
@@ -23,6 +28,8 @@ import {
   type UserLearningVocabularyItem,
   type UserLearningVocabularyQueryInput,
 } from "@/lib/user-learning-vocabulary";
+
+import { startDailyLearningSession } from "./actions";
 
 export const metadata: Metadata = {
   title: "Danh sách học",
@@ -60,6 +67,8 @@ export default async function LearningPage({ searchParams }: LearningPageProps) 
   const query = (await searchParams) ?? {};
   const searchQuery = resolveUserLearningVocabularySearch(query);
   const selectedStatus = resolveUserLearningVocabularyStatus(query);
+  const shouldShowNoDailyVocabularyState =
+    query[DAILY_LEARNING_EMPTY_PARAM] === DAILY_LEARNING_EMPTY_VALUE;
   const rows = await prisma.userVocabulary.findMany({
     where: buildUserLearningVocabularyWhere({
       authenticatedUserId: user.id,
@@ -104,6 +113,60 @@ export default async function LearningPage({ searchParams }: LearningPageProps) 
               từ đang hiển thị
             </p>
           </div>
+        </section>
+
+        <section
+          aria-labelledby="daily-learning-heading"
+          className="mt-8 rounded-[var(--radius-lg)] border border-border bg-surface p-5 shadow-[var(--shadow-xs)] sm:p-6"
+        >
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <h2
+                id="daily-learning-heading"
+                className="font-heading text-2xl font-semibold text-foreground"
+              >
+                Học từ mới hôm nay
+              </h2>
+              <p className="mt-2 max-w-2xl leading-7 text-foreground-muted">
+                VocaForge chọn từ mới từ danh sách bạn đã thêm, ưu tiên chủ đề
+                quan tâm và trình độ CEFR hiện tại. Nếu đang có phiên dở dang,
+                bạn sẽ được quay lại đúng phiên đó.
+              </p>
+            </div>
+            <form action={startDailyLearningSession}>
+              <StartDailyLearningButton />
+            </form>
+          </div>
+
+          {shouldShowNoDailyVocabularyState ? (
+            <div
+              className="mt-5 rounded-[var(--radius-md)] border border-warning-strong/30 bg-warning-soft p-4 text-warning-foreground"
+              role="status"
+              aria-live="polite"
+            >
+              <p className="font-semibold">
+                Bạn chưa có từ mới trong danh sách để học hôm nay.
+              </p>
+              <p className="mt-2 text-sm leading-6">
+                Hãy mở kho từ vựng để thêm từ mới, hoặc xem lại danh sách học
+                hiện tại của bạn.
+              </p>
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                <Link
+                  href={VOCABULARY_CATALOG_PATH}
+                  className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-md)] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors duration-[var(--motion-fast)] hover:bg-primary-hover"
+                >
+                  Mở kho từ vựng
+                </Link>
+                <Link
+                  href={LEARNING_LIST_PATH}
+                  className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-md)] border border-border bg-surface px-4 text-sm font-semibold text-foreground transition-colors duration-[var(--motion-fast)] hover:border-primary/40 hover:bg-primary-soft hover:text-primary"
+                >
+                  Xem danh sách học
+                </Link>
+              </div>
+            </div>
+          ) : null}
         </section>
 
         <section
