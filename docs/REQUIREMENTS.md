@@ -1,319 +1,315 @@
 # VocaForge Requirements
 
-## 1. Purpose
+**Architecture version:** 1.1 — Collections-first  
+**Status:** CURRENT
 
-This file is the implementation-oriented summary of VocaForge product requirements.
-It does not replace the original Functional Specification. When exact function IDs,
-descriptions, or priorities are needed, read:
+## 1. Product Goal
 
-- `docs/references/Vocabulary_Learning_Platform_Functional_Specification.docx`
+VocaForge is a web-based English vocabulary learning platform centered on structured vocabulary Collections and a complete learning loop.
 
-Use this file to understand stable product scope and business rules before changing
-application behavior.
+Primary flow:
 
-## 2. Product Goal
+`Explore Collections -> View Collection -> Save / Join -> Learn -> Review / SRS -> Quiz -> Progress`
 
-VocaForge is a web-based English vocabulary learning platform centered on a complete
-learning loop:
+Dictionary / Vocabulary discovery remains available for lookup and manual add-to-learning, but is a secondary path rather than the primary learning experience.
 
-`Discover -> Add to learning -> Learn -> Active Recall / Flashcard -> Spaced Repetition -> Quiz -> Progress`
-
-The goal is a complete, deployable full-stack portfolio product. The core learning
-loop has higher priority than optional AI, social, or gamification features.
-
-## 3. Actors
+## 2. Actors
 
 ### Guest
 
-An unauthenticated visitor can explore public product content and use authentication
-flows.
+Can explore public product content and authentication flows.
 
 ### Learner
 
-The primary actor. A learner uses onboarding, vocabulary discovery, personal learning,
-SRS/review, quizzes, dashboards, progress, and account settings.
+Can join official Collections, manage private learner Collections, learn vocabulary, review due words, take quizzes and track progress.
 
 ### Admin
 
-An administrator manages users, vocabulary content, topics, and platform operations.
-Admin actions must preserve learner history where shared content is already referenced.
+Manages users, vocabulary, topics and official/system Collections. Admin actions must preserve learner history where shared content is referenced.
 
-### Supporting services
+## 3. Priority Model
 
-Potential supporting actors include Dictionary API, Text-to-Speech, AI Service, Email
-Service, and Scheduler/Job Worker. They are not primary human actors and must not be
-implemented merely because they appear in the broader specification.
+- **MVP**: required for end-to-end deployable core product.
+- **Phase 2**: community/social/UX enhancements after MVP.
+- **Advanced**: AI, automation, anti-abuse and optional capabilities.
 
-## 4. Priority Model
+## 4. Authentication / Account MVP
 
-- **MVP**: required for an end-to-end, deployable core product.
-- **Phase 2**: UX, richer progress, social, and gamification enhancements after MVP.
-- **Advanced**: AI, anti-abuse, automation, and other optional capabilities.
+Core scope includes:
 
-Unless a task explicitly changes priorities, implement MVP behavior before Phase 2 or
-Advanced behavior.
+- register;
+- verify email;
+- login/session;
+- forgot/reset password;
+- protected routes;
+- profile;
+- change password;
+- logout.
 
-## 5. MVP Scope
+Google sign-in remains later scope unless explicitly reprioritized.
 
-### Guest / authentication
+## 5. Onboarding / Preferences
 
-MVP requirements include:
+MVP includes:
 
-- G-01 View Landing Page
-- G-02 Explore Vocabulary Topics
-- G-04 Register Account
-- G-05 Verify Email
-- G-06 Login
-- G-08 Forgot Password
-- G-09 Reset Password
+- current CEFR level;
+- daily vocabulary goal;
+- interested active Topics;
+- basic profile settings.
 
-G-07 Login with Google is Phase 2.
+CEFR and Topic preferences are learner metadata and may inform recommendations/ranking. They are not themselves Collections.
 
-Important current milestone boundary: although email verification and password recovery
-are part of the overall MVP, the first authentication implementation milestone is only:
+## 6. Dictionary / Vocabulary Discovery
 
-`Register -> Login -> Session -> Protected Dashboard -> Logout`
+MVP retains:
 
-Do not add email verification, forgot/reset password, or Google OAuth to that milestone
-unless the current task explicitly requests them.
+- browse SYSTEM vocabulary;
+- search vocabulary;
+- filter by CEFR;
+- filter by Topic;
+- filter by learner status where appropriate;
+- vocabulary detail;
+- real stored meanings/examples/IPA/audio when present;
+- manual Add to Learning List as auxiliary flow.
 
-### Learner onboarding and account
+Dictionary behavior must not be treated as the main structured-learning entry point.
 
-Core MVP behavior includes:
+## 7. Collections — Core MVP
 
-- Select current CEFR level (A1-C2).
-- Set a daily vocabulary goal.
-- Select interested topics.
-- View and edit basic profile information.
-- Change password.
-- Logout the current session.
+### L-35 — Explore Collections
 
-The Sprint 3 onboarding foundation implements the first three items on the protected
-`/onboarding` route. Incomplete learners are redirected there from `/dashboard`. The
-accepted daily vocabulary goals are `5`, `10`, `15`, and `20`; interested Topics must
-exist and be active. See `docs/ONBOARDING.md` for the persistence and redirect contract.
+Learner can browse active discoverable Collections.
 
-L-08 and L-09 are implemented on `/profile` and `/settings/profile`. Profile statistics
-are derived from existing learner records, and the MVP editor changes only the display
-name. See `docs/PROFILE.md` for the metric and authorization rules.
+MVP should support official/system Collections such as:
 
-L-116 is implemented on `/settings/learning`. It lets a completed learner update the
-same CEFR level, daily vocabulary goal, and active Topic interests selected during
-Onboarding. See `docs/LEARNING_PREFERENCES.md` for validation, authorization, and
-persistence rules.
+- IELTS-oriented sets;
+- TOEIC-oriented sets;
+- CEFR sets;
+- Topic-based sets;
+- General curated sets.
 
-Placement tests, IELTS target, daily study time, avatar upload, account deletion, and
-logout-all-devices are later-scope items according to their priorities.
+Learner-created public/community discovery may remain Phase 2.
 
-### Vocabulary discovery and detail
+### L-36 — View Collection Detail
 
-Core MVP behavior includes:
+Learner can view:
 
-- Browse and search system vocabulary.
-- Filter by CEFR level and Topic.
-- Filter by learner learning status.
-- View vocabulary detail.
-- Listen to pronunciation/audio.
-- View example sentences.
+- title;
+- description;
+- source/creator context;
+- Collection kind/category;
+- target CEFR when applicable;
+- item count;
+- Vocabulary preview/list according to access rules;
+- learner membership/progress where available.
 
-Part-of-speech filtering, collocations, synonyms/antonyms, and word-family views are
-Phase 2 unless explicitly reprioritized.
+### L-37 — Save / Join Collection
 
-The initial discovery catalog uses first-party content from the VocaForge Internal
-Editorial Catalog. Bootstrap must preserve SYSTEM/USER ownership boundaries, must not
-create learner progress, and must be dry-run by default. See
-`docs/VOCABULARY_CATALOG.md`.
+Learner can save/join an accessible Collection.
 
-### My Vocabulary
+Joining records the learner-to-Collection relationship. It must not bulk-create `UserVocabulary` rows for every Vocabulary in the Collection.
 
-Core MVP behavior includes:
+### L-38 — View My Collections
 
-- Add shared vocabulary to the learner's learning list.
-- Remove vocabulary from the learning list with appropriate confirmation.
-- Favorite and unfavorite vocabulary.
+Learner can view Collections they saved/joined/created and their derived progress.
 
-Personal user-created vocabulary and personal notes are Phase 2.
+### L-39 — Create Collection
 
-### Decks
+Learner can create a USER Collection.
 
-Core MVP behavior includes:
+MVP default visibility is PRIVATE unless the task explicitly implements later community publication rules.
 
-- View personal decks.
-- Create, rename, and delete a deck.
-- Add/remove vocabulary from a deck.
-- Study vocabulary by deck.
+### L-40 — Manage Collection Vocabulary
 
-Deleting a deck or removing a word from a deck must not erase the learner's independent
-learning/SRS history for that vocabulary.
+Collection owner can add/remove Vocabulary from their Collection according to authorization rules.
 
-### Learning sessions
+Removing Collection membership must not erase independent learner SRS/history.
 
-Core MVP behavior includes:
+### L-41 — Study by Collection
 
-- Start daily learning from learner goals/preferences and history.
-- Learn new vocabulary.
-- Show a hint before revealing the answer.
-- Skip a vocabulary item without marking it mastered.
-- Complete the learning session and record progress.
+Learner can start/resume a learning session whose candidate source is an accessible joined/active Collection.
 
-Mark-as-already-known and pause/resume are Phase 2.
+The service may lazily create missing `UserVocabulary` state only for Vocabulary that actually enters the learner's learning flow.
 
-### Flashcard and Spaced Repetition
+## 8. Community Collection Phase 2
 
-Core MVP behavior includes:
+Later scope may include:
 
-- Start a flashcard session.
-- View the prompt/front side.
-- Reveal the answer.
-- Rate recall as Again, Hard, Good, or Easy.
-- View due reviews.
-- Start a review session.
-- Review due vocabulary.
-- Recalculate review scheduling after each rating.
-- Move words through the learning lifecycle according to SRS rules.
-- Allow forgotten words to return to a denser review schedule.
+- edit Collection metadata beyond MVP;
+- publish/unpublish USER Collection;
+- PUBLIC / UNLISTED sharing;
+- share links;
+- creator profile attribution;
+- community discovery;
+- moderation/reporting;
+- optional follow/copy/fork/like mechanisms.
 
-### Quiz
+Do not implement these merely because target schema supports visibility fields.
 
-Core MVP includes basic quiz flows such as:
+## 9. Official Collection Administration
 
-- Start a quiz from an appropriate source such as deck/topic/review.
-- Multiple choice.
-- English -> Vietnamese.
-- Vietnamese -> English.
-- Fill in the blank.
-- Submit answers and show explanations.
-- Show quiz result.
-- Review incorrect answers.
-- Retry a quiz.
+Admin/system Collection management should support, when scheduled:
 
-Listening/context quiz variants are Phase 2.
+- create official Collection;
+- update metadata;
+- add/remove/reorder Vocabulary;
+- activate/deactivate Collection;
+- bootstrap reviewed initial official Collections.
 
-### Today Dashboard and progress
+SYSTEM Collection ownership must not be impersonated by a normal learner.
 
-Core MVP behavior includes:
+## 10. Learning Sessions
 
-- View today's learning plan.
-- View daily goal progress.
-- View current streak.
-- View learning-status statistics.
-- View Total Learned Vocabulary.
-- View accuracy rate.
+MVP includes:
 
-Richer history, calendar, study-time breakdowns, and topic/CEFR progress are Phase 2
-unless explicitly scheduled.
+- start/resume daily learning;
+- learn new Vocabulary;
+- later Hint/Skip behavior when scheduled;
+- persist session progress;
+- maintain learner ownership/security.
 
-### Admin
+### Architecture v1.1 source rule
 
-Core MVP behavior includes:
+The final primary daily-learning source should be Collection-first:
 
-- View the admin dashboard.
-- View/search learner accounts.
-- View learner detail.
-- Deactivate/reactivate users.
-- View/search/filter vocabulary.
-- Create/update/deactivate/reactivate vocabulary.
-- View/create/update/deactivate/reactivate topics.
+`joined/active Collection -> CollectionVocabulary -> eligible Vocabulary -> existing/lazy UserVocabulary -> LearningSession`
 
-Bulk import, deeper analytics, advanced anti-abuse, leaderboard configuration, and audit
-UI are later-scope items according to the Functional Specification.
+The previously implemented `UserVocabulary.NEW`-only candidate source is an interim pre-Collection implementation and must be refactored after the Collection domain exists.
 
-## 6. Core Business Rules
+Manual-add Vocabulary remains eligible through the auxiliary personal-learning path as explicitly designed by the future refactor; do not silently discard manual learner content.
 
-### Vocabulary lifecycle
+## 11. Flashcard / SRS
 
-The learning state flow is:
+MVP learning lifecycle:
 
 `NEW -> LEARNING -> REVIEWING -> MASTERED`
 
-`MASTERED` is not guaranteed to be permanent. A later lapse may move a word back into a
-denser review schedule according to the SRS policy.
+Rules:
+
+- `UserVocabulary` is the current per-word SRS source of truth.
+- `ReviewLog` is append-oriented historical review data.
+- a Vocabulary appearing in multiple Collections still has one `UserVocabulary` state for the learner.
+- Collection membership must not fork/duplicate SRS state.
+
+Flashcard/SRS may include:
+
+- prompt/front;
+- reveal;
+- Again / Hard / Good / Easy;
+- due-review queue;
+- schedule recalculation;
+- lapse handling.
+
+## 12. Quiz
+
+Core quiz flows may use sources such as:
+
+- Collection;
+- Topic;
+- Review;
+- Practice/manual selection.
+
+Target architecture should replace old Deck-specific source semantics with Collection-compatible semantics during the appropriate migration/refactor.
+
+## 13. Progress
+
+Core progress includes:
+
+- today's plan;
+- daily goal;
+- streak;
+- learning-status statistics;
+- Total Learned Vocabulary;
+- accuracy.
+
+Collection progress is derived from Collection membership plus global `UserVocabulary` state; do not create a second per-Collection SRS state.
+
+## 14. Core Business Rules
+
+### Vocabulary lifecycle
+
+`NEW -> LEARNING -> REVIEWING -> MASTERED`
 
 ### Total Learned Vocabulary
 
-The metric is:
-
 `Total Learned Vocabulary = LEARNING + REVIEWING + MASTERED`
 
-Merely viewing a vocabulary detail page, searching, filtering, or browsing does not
-count as learning and must not increment this metric.
+Browsing Dictionary, Collection or Vocabulary detail does not increment this metric.
 
-### Current SRS state versus history
+### Vocabulary / Topic / Collection separation
 
-- `UserVocabulary` is the source of truth for the learner's current per-word learning
-  and scheduling state.
-- `ReviewLog` is append-oriented historical review data.
-- A review operation that changes SRS state should keep current state and history
-  consistent, preferably in one transaction.
+- Vocabulary <-> Topic: many-to-many taxonomy through `VocabularyTopic`.
+- Collection <-> Vocabulary: many-to-many curated content membership through target `CollectionVocabulary`.
+- User <-> Collection: membership through target `UserCollection`.
+- User <-> Vocabulary: global learner state through `UserVocabulary`.
 
-### Shared vocabulary and personal progress
+Topic and CEFR are metadata. Collection is a learning-content unit.
 
-Shared `Vocabulary` content must not store per-user progress. Per-user state belongs in
-`UserVocabulary` and related learner history tables.
+### Multi-Collection invariant
 
-### Topic and Deck relationships
+The same Vocabulary may belong to many Collections.
 
-- Vocabulary <-> Topic is many-to-many through `VocabularyTopic`.
-- Deck <-> Vocabulary is many-to-many through `DeckVocabulary`.
-- Deck membership and learner learning state are different concepts.
+For the same learner and Vocabulary there must remain only one `UserVocabulary(userId, vocabularyId)` record/state.
 
-### Content deletion
+### Joining a Collection
 
-Shared vocabulary/topic content referenced by learning history should normally be
-deactivated rather than hard-deleted. Preserve historical learner data.
+Joining must not pre-create all UserVocabulary rows.
 
-### XP and leaderboard
+Preferred behavior is lazy creation when selected for actual learning.
 
-- Weekly/monthly ranking should be derived from XP/activity inside the selected time
-  window rather than a permanent `rank` field on `User`.
-- All-time ranking may use cumulative learning metrics and XP.
-- Learners should be able to opt out of leaderboard visibility when that feature is
-  implemented.
-- Leaderboard/gamification is not part of the current auth milestone.
+### Removing/deleting Collection content
 
-### Derived daily statistics
+Removing Vocabulary from a Collection or deleting/deactivating a Collection must not erase independent learner history:
 
-`UserDailyStat` is a derived/cache-style summary for dashboard, streak, heatmap, and
-similar views. Underlying event/history tables remain authoritative for the activity
-that produced those summaries.
+- `UserVocabulary`;
+- `ReviewLog`;
+- LearningSession history;
+- XP/history.
 
-## 7. Authorization Expectations
+### Shared content deletion
 
-- Public pages must not require a learner session.
-- Learner pages that expose personal learning data require an authenticated user.
-- A learner must not access another learner's private decks, learning state, review
-  history, quiz history, or other private resources.
-- Admin-only operations require the ADMIN role and must not be protected only by hiding
-  UI controls.
-- Account status (`ACTIVE`, `SUSPENDED`, `DEACTIVATED`) is a domain authorization concern
-  and should be respected by protected application behavior.
+Prefer deactivation for shared/system content referenced by learner history.
 
-## 8. Current Development Order
+## 15. Authorization
 
-The planned order is:
+- learner personal data requires authenticated ownership checks;
+- learner cannot access another learner's private Collection/session/history;
+- USER Collection owner controls private content;
+- normal learner cannot create/modify SYSTEM Collection ownership;
+- admin-only operations require server-side ADMIN checks;
+- PUBLIC/UNLISTED behavior should only be enabled when explicitly implemented.
 
-1. Stable email/password authentication foundation.
-2. Register -> Login -> Session -> Protected Dashboard -> Logout.
-3. Remaining planned authentication MVP work when scheduled.
-4. Onboarding and learning preferences.
-5. Vocabulary discovery/detail and My Vocabulary/Decks.
-6. Learning/Flashcard/SRS.
-7. Quiz.
-8. Today Dashboard and core progress.
-9. Admin MVP.
-10. Phase 2 and Advanced capabilities.
+## 16. Current Development Order
 
-Do not bundle later steps into an earlier task without an explicit request.
+After Architecture v1.1:
 
-## 9. Requirement Sources
+1. TECH-05 Collection-domain readiness and migration.
+2. L-35 Explore Collections.
+3. L-36 Collection Detail.
+4. L-37 Save / Join Collection.
+5. bootstrap official/system Collections.
+6. L-38 My Collections.
+7. L-39 Create Collection.
+8. L-40 Manage Collection Vocabulary.
+9. L-41 Study by Collection.
+10. refactor L-42 daily-learning source to Collections-first.
+11. continue learning UX / Hint / Skip as appropriate.
+12. Flashcard / SRS.
+13. Quiz.
+14. Progress / Admin.
+15. Phase 2 community features.
 
-Use this priority when interpreting product behavior:
+## 17. Requirement Sources
 
-1. Explicit current task.
-2. Current verified implementation where it reflects a deliberate newer decision.
-3. `docs/PROJECT_CONTEXT.md`.
-4. This file.
-5. Original Functional Specification and other documents under `docs/references/`.
+Use this order:
 
-When a genuine conflict changes business behavior, report it instead of silently
-choosing a new rule.
+1. explicit current task;
+2. verified implementation for what exists now;
+3. `docs/PROJECT_CONTEXT.md`;
+4. `docs/COLLECTION_ARCHITECTURE.md`;
+5. this file;
+6. `docs/DATABASE.md`;
+7. architecture decisions under `docs/decisions/`;
+8. historical documents under `docs/references/`.
+
+Historical references do not override Architecture v1.1 product decisions.
