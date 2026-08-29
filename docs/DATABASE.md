@@ -57,6 +57,9 @@ Important current models include:
 - `UserLearningPreference`
 - `UserInterestedTopic`
 - `UserVocabulary`
+- `Collection`
+- `CollectionVocabulary`
+- `UserCollection`
 - `Deck`
 - `DeckVocabulary`
 - `LearningSession`
@@ -109,23 +112,23 @@ Vocabulary <-> Topic remains many-to-many through `VocabularyTopic`.
 
 Topic and CEFR are taxonomy/metadata, not substitutes for Collection.
 
-## 6. Architecture v1.1 Target Collection Domain
+## 6. Architecture v1.1 Collection Domain
 
-The approved target domain is prepared in the repository schema by TECH-05B:
+The approved domain is prepared in the repository schema by TECH-05B:
 
 ### Collection
 
 Purpose: curated learning-content unit.
 
-Conceptual fields include:
+Implemented repository fields include:
 
 - id
 - ownerUserId nullable
 - source: SYSTEM | USER
 - visibility: PRIVATE | UNLISTED | PUBLIC
-- kind such as GENERAL | IELTS | TOEIC | CEFR | TOPIC | CUSTOM
+- kind: GENERAL | IELTS | TOEIC | CEFR | TOPIC | CUSTOM
 - title
-- slug
+- nullable slug
 - description
 - optional target CEFR metadata
 - isActive
@@ -143,24 +146,25 @@ Purpose: Collection <-> Vocabulary many-to-many membership with deterministic or
 Required invariants:
 
 - unique `(collectionId, vocabularyId)` membership;
-- stable item ordering;
+- unique positive position per Collection;
 - removing membership must not erase `UserVocabulary` or history.
 
 ### UserCollection
 
 Purpose: User <-> Collection membership/status.
 
-It must not duplicate per-word SRS state.
+Implemented membership states are SAVED / ACTIVE / COMPLETED.
 
-Possible membership states may include SAVED / ACTIVE / COMPLETED if justified by final TECH-05 design.
+It must not duplicate per-word SRS state.
 
 ## 7. Collection Ownership Rules
 
 - SYSTEM Collection is official VocaForge content.
-- SYSTEM Collection must not be owned/impersonated by a normal learner.
-- USER Collection is learner-created.
+- SYSTEM Collection requires `ownerUserId = null`.
+- USER Collection requires a learner owner.
 - MVP may default USER Collections to PRIVATE.
 - PUBLIC/UNLISTED community behavior is later scope unless explicitly implemented.
+- Ownership and learner enrollment are separate concepts; owning a Collection does not imply ACTIVE `UserCollection` membership.
 
 ## 8. Lazy UserVocabulary Creation
 
@@ -172,53 +176,52 @@ Preferred target behavior:
 
 This avoids creating thousands of unused learner-state rows for large Collections.
 
-## 9. LearningSession Migration Considerations
+## 9. LearningSession Collection Compatibility
 
-Current runtime schema includes:
+The repository schema now supports both legacy Deck context and Collection context:
 
-- `SessionSource.DECK`
-- optional `deckId`
-- relation to `Deck`
+- `SessionSource.DECK` is preserved;
+- `SessionSource.COLLECTION` is added;
+- nullable `deckId` is preserved;
+- nullable `collectionId` is added;
+- the Collection relation uses `onDelete: SetNull` so historical sessions remain readable if Collection content is later removed.
 
-Architecture v1.1 needs Collection-scoped session context.
+The prepared TECH-05B migration backfills `collectionId = deckId` only for legacy sessions whose Deck is migrated to a same-ID Collection. It intentionally preserves the historical `source = DECK` value.
 
-TECH-05 must determine the safest compatibility strategy, for example:
+A future TODAY session may still have `collectionId = null` when its candidates come from multiple active Collections.
 
-- add Collection relation/source while preserving old Deck fields during migration; or
-- migrate Deck data to Collection and later remove compatibility fields in a staged migration.
+No L-42 candidate-source refactor is included in TECH-05B.
 
-Do not delete Deck/session history during this change.
+## 10. Quiz Collection Compatibility
 
-Existing LearningSession records must remain readable.
+The repository schema now supports both legacy Deck quiz context and Collection context:
 
-## 10. Quiz Migration Considerations
+- `QuizType.DECK` is preserved;
+- `QuizType.COLLECTION` is added;
+- nullable `deckId` is preserved;
+- nullable `collectionId` is added;
+- the Collection relation uses `onDelete: SetNull` so historical attempts remain readable if Collection content is later removed.
 
-Current runtime quiz schema is also Deck-aware.
+The prepared migration backfills `collectionId = deckId` where a same-ID migrated Collection exists while keeping historical `quizType = DECK` unchanged.
 
-TECH-05 must inspect:
-
-- QuizType / source enum values;
-- optional Deck relation;
-- existing persisted QuizAttempt records.
-
-Collection migration must preserve old quiz history and avoid invalidating historical foreign keys.
+Collection-specific quiz behavior is not implemented by TECH-05B.
 
 ## 11. Deck -> Collection Migration Policy
 
-No destructive Deck removal is approved yet.
+TECH-05A/TECH-05B approved **Strategy C — additive transitional compatibility**.
 
-TECH-05A must determine and recommend one migration strategy after inspecting:
+Current policy:
 
-- persisted Deck rows;
-- DeckVocabulary rows;
-- LearningSession deck references;
-- QuizAttempt deck references;
-- Prisma enum migration behavior;
-- current production/development environment.
+- create the Collection domain beside the legacy Deck domain;
+- preserve `Deck`, `DeckVocabulary`, `deckId`, `SessionSource.DECK`, and `QuizType.DECK`;
+- add Collection-compatible relations and enum values;
+- migrate compatible legacy Deck rows into USER / PRIVATE / CUSTOM Collections using the same UUID where safe;
+- migrate DeckVocabulary membership with deterministic positive positions;
+- do not invent `UserCollection` enrollment merely because the learner owns a legacy Deck;
+- keep historical DECK semantics readable;
+- remove legacy Deck structures only in a later separately approved cleanup migration, if ever.
 
-Preferred design goal is to unify personal Deck behavior under USER Collections without losing data.
-
-Do not rename/drop tables blindly.
+No destructive Deck removal is approved in TECH-05B.
 
 ## 12. Data Preservation Rules
 
@@ -238,7 +241,7 @@ Shared/system content referenced by history should normally be deactivated inste
 
 ## 13. Important Current Enums
 
-Current `prisma/schema.prisma` is authoritative for implemented enum values.
+Current `prisma/schema.prisma` is authoritative for implemented repository enum values.
 
 Relevant current enums include:
 
@@ -246,30 +249,39 @@ Relevant current enums include:
 - `LearningStatus`: NEW, LEARNING, REVIEWING, MASTERED
 - `SessionType`: LEARN, REVIEW, FLASHCARD, QUIZ
 - `SessionStatus`: IN_PROGRESS, COMPLETED, ABANDONED
-- `SessionSource`: TODAY, TOPIC, DECK, MANUAL
-- `QuizType`: PRACTICE, TOPIC, DECK, REVIEW
+- `SessionSource`: TODAY, TOPIC, DECK, COLLECTION, MANUAL
+- `QuizType`: PRACTICE, TOPIC, DECK, COLLECTION, REVIEW
+- `CollectionSource`: SYSTEM, USER
+- `CollectionVisibility`: PRIVATE, UNLISTED, PUBLIC
+- `CollectionKind`: GENERAL, IELTS, TOEIC, CEFR, TOPIC, CUSTOM
+- `UserCollectionStatus`: SAVED, ACTIVE, COMPLETED
 
-Architecture v1.1 target docs propose Collection-compatible values, but TECH-05 must design safe enum migration rather than editing enums casually.
+These values are prepared in repository schema/migration code. The configured Neon database does not have the new Collection enum/table changes until the TECH-05B migration is explicitly applied.
 
-## 14. Migration Safety
+## 14. Migration Safety and Apply Gate
+
+TECH-05B repository preparation is complete, but remote apply remains a separate gate.
 
 Never:
 
 - run `prisma migrate reset`;
 - drop/recreate the database;
 - delete existing migrations;
-- execute reference SQL directly against Neon;
+- execute historical/reference SQL directly against Neon;
 - rewrite Better Auth models from historical ERD;
-- perform destructive enum/table changes without reviewing persisted data and compatibility.
+- perform destructive enum/table changes without reviewed compatibility.
 
-Before modifying `prisma/schema.prisma`:
+Before applying `prisma/migrations/20260829234104_add_collection_domain/migration.sql` to Neon:
 
-1. inspect current models/enums/relations;
-2. inspect relevant migration history;
-3. inspect existing persistent Deck/session/quiz data read-only when environment is safe;
-4. design backward-compatible migration stages;
-5. explain destructive risks;
-6. only apply migration when explicitly requested and verified safe.
+1. identify the exact target Neon environment/branch and confirm whether it is development, staging, or production;
+2. verify `DATABASE_URL` / `DIRECT_URL` point to the intended project without printing secrets;
+3. run a read-only migration-status/preflight check;
+4. re-check relevant row counts and legacy Deck/session/quiz references if the environment differs from the one inspected during TECH-05A;
+5. confirm the migration file on disk matches the reviewed Git commit;
+6. apply using the approved Prisma migration workflow only after explicit authorization;
+7. verify Collection tables, constraints, enum values, legacy data preservation, and application build/runtime compatibility after apply.
+
+Until that gate succeeds, documentation and code must continue to distinguish **repository-prepared schema** from **physically applied Neon schema**.
 
 ## 15. Reference Files
 
