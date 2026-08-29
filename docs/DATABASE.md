@@ -5,15 +5,21 @@
 
 ## 1. Implemented Runtime Source of Truth
 
-The schema currently implemented by the application is:
+The repository schema currently implemented for the application is:
 
 `prisma/schema.prisma`
 
-It remains the source of truth for what physically exists in the database today.
+It is the source of truth for application-level Prisma models. Applied
+migrations remain the source of truth for what physically exists in a given
+database environment.
 
-Important: Architecture v1.1 introduces a target Collection domain, but those Collection models are **not implemented until TECH-05 migration is reviewed and applied**.
+Important: TECH-05B prepares the Collection domain in `prisma/schema.prisma`
+and a local Prisma migration artifact. The configured Neon database is
+**not migrated yet** until that migration is applied after environment approval.
 
-Do not assume `Collection`, `CollectionVocabulary`, or `UserCollection` already exist simply because they appear in this document.
+Do not assume `Collection`, `CollectionVocabulary`, or `UserCollection` already
+exist in Neon simply because they appear in this document or in the repository
+schema.
 
 ## 2. Platform
 
@@ -32,7 +38,10 @@ Never print, copy, document or commit actual secret values.
 
 ## 3. Current Implemented Model Inventory
 
-The current runtime schema still contains the pre-v1.1 Deck domain.
+The current repository schema still contains the pre-v1.1 Deck domain for
+transitional compatibility and now includes the v1.1 Collection domain
+foundation. The configured Neon database may still contain only the already
+applied pre-TECH-05B schema until the prepared migration is explicitly applied.
 
 Important current models include:
 
@@ -57,7 +66,9 @@ Important current models include:
 - `QuizAttemptItem`
 - progress/gamification/admin models
 
-`Deck` / `DeckVocabulary`, `SessionSource.DECK`, and Deck-scoped quiz/session relations are expected to remain until TECH-05 handles migration/compatibility.
+`Deck` / `DeckVocabulary`, `SessionSource.DECK`, and Deck-scoped quiz/session
+relations remain for compatibility. New Collection-compatible fields and enum
+values are prepared beside them; legacy Deck removal is not part of TECH-05B.
 
 ## 4. Authentication Schema
 
@@ -100,7 +111,7 @@ Topic and CEFR are taxonomy/metadata, not substitutes for Collection.
 
 ## 6. Architecture v1.1 Target Collection Domain
 
-The approved target domain introduces:
+The approved target domain is prepared in the repository schema by TECH-05B:
 
 ### Collection
 
@@ -121,7 +132,9 @@ Conceptual fields include:
 - optional publishedAt
 - timestamps
 
-Exact Prisma field/enum names must be confirmed by TECH-05 against the current schema and migration constraints before implementation.
+Exact Prisma field/enum names are defined in `prisma/schema.prisma`. The
+prepared migration includes the required source/owner invariant, but remote
+database application remains pending environment approval.
 
 ### CollectionVocabulary
 

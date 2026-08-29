@@ -81,6 +81,7 @@ enum SessionSource {
   TODAY
   TOPIC
   DECK
+  COLLECTION
   MANUAL
 }
 
@@ -95,7 +96,34 @@ enum QuizType {
   PRACTICE
   TOPIC
   DECK
+  COLLECTION
   REVIEW
+}
+
+enum CollectionSource {
+  SYSTEM
+  USER
+}
+
+enum CollectionVisibility {
+  PRIVATE
+  UNLISTED
+  PUBLIC
+}
+
+enum CollectionKind {
+  GENERAL
+  IELTS
+  TOEIC
+  CEFR
+  TOPIC
+  CUSTOM
+}
+
+enum UserCollectionStatus {
+  SAVED
+  ACTIVE
+  COMPLETED
 }
 
 enum QuestionType {
@@ -179,6 +207,8 @@ model User {
   ownedVocabularies   Vocabulary[]            @relation("VocabularyOwner")
   createdVocabularies Vocabulary[]            @relation("VocabularyCreator")
   createdTopics       Topic[]                 @relation("TopicCreator")
+  ownedCollections    Collection[]            @relation("CollectionOwner")
+  userCollections     UserCollection[]
   userVocabularies    UserVocabulary[]
   decks               Deck[]
   learningSessions    LearningSession[]
@@ -293,6 +323,7 @@ model Vocabulary {
   sourceRelations  VocabularyRelation[]    @relation("VocabularyRelationSource")
   relatedRelations VocabularyRelation[]    @relation("VocabularyRelationTarget")
   vocabularyTopics VocabularyTopic[]
+  collectionItems  CollectionVocabulary[]
   userVocabularies UserVocabulary[]
   deckVocabularies DeckVocabulary[]
   sessionItems     LearningSessionItem[]
@@ -475,6 +506,68 @@ model UserVocabulary {
   @@map("user_vocabularies")
 }
 
+model Collection {
+  id              String               @id @default(uuid()) @db.Uuid
+  title           String               @db.VarChar(120)
+  slug            String?              @db.VarChar(160)
+  description     String?
+  source          CollectionSource
+  visibility      CollectionVisibility @default(PRIVATE)
+  kind            CollectionKind       @default(GENERAL)
+  ownerUserId     String?              @map("owner_user_id") @db.Uuid
+  targetCefrLevel CefrLevel?           @map("target_cefr_level")
+  isActive        Boolean              @default(true) @map("is_active")
+  publishedAt     DateTime?            @map("published_at") @db.Timestamptz(6)
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner                  User?                  @relation("CollectionOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  collectionVocabularies CollectionVocabulary[]
+  userCollections        UserCollection[]
+  learningSessions       LearningSession[]
+  quizAttempts           QuizAttempt[]
+
+  @@unique([slug], map: "uq_collections_slug")
+  @@unique([ownerUserId, title], map: "uq_collections_owner_title")
+  @@index([source, visibility, isActive], map: "idx_collections_source_visibility_active")
+  @@index([ownerUserId], map: "idx_collections_owner")
+  @@index([kind, targetCefrLevel], map: "idx_collections_kind_cefr")
+  @@map("collections")
+}
+
+model CollectionVocabulary {
+  collectionId String   @map("collection_id") @db.Uuid
+  vocabularyId String   @map("vocabulary_id") @db.Uuid
+  position     Int
+  addedAt      DateTime @default(now()) @map("added_at") @db.Timestamptz(6)
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  vocabulary Vocabulary @relation(fields: [vocabularyId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, vocabularyId])
+  @@unique([collectionId, position], map: "uq_collection_vocabulary_position")
+  @@index([vocabularyId, collectionId], map: "idx_collection_vocabularies_vocab")
+  @@map("collection_vocabularies")
+}
+
+model UserCollection {
+  userId       String               @map("user_id") @db.Uuid
+  collectionId String               @map("collection_id") @db.Uuid
+  status       UserCollectionStatus @default(SAVED)
+  joinedAt     DateTime?            @map("joined_at") @db.Timestamptz(6)
+  completedAt  DateTime?            @map("completed_at") @db.Timestamptz(6)
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, collectionId])
+  @@index([userId, status], map: "idx_user_collections_user_status")
+  @@index([collectionId, status], map: "idx_user_collections_collection_status")
+  @@map("user_collections")
+}
+
 model Deck {
   id          String   @id @default(uuid()) @db.Uuid
   userId      String   @map("user_id") @db.Uuid
@@ -515,6 +608,7 @@ model LearningSession {
   source          SessionSource @default(TODAY)
   topicId         String?       @map("topic_id") @db.Uuid
   deckId          String?       @map("deck_id") @db.Uuid
+  collectionId    String?       @map("collection_id") @db.Uuid
   startedAt       DateTime      @default(now()) @map("started_at") @db.Timestamptz(6)
   completedAt     DateTime?     @map("completed_at") @db.Timestamptz(6)
   totalItems      Int           @default(0) @map("total_items") @db.SmallInt
@@ -525,11 +619,13 @@ model LearningSession {
   user       User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   topic      Topic?                @relation(fields: [topicId], references: [id], onDelete: SetNull)
   deck       Deck?                 @relation(fields: [deckId], references: [id], onDelete: SetNull)
+  collection Collection?           @relation(fields: [collectionId], references: [id], onDelete: SetNull)
   items      LearningSessionItem[]
   reviewLogs ReviewLog[]
 
   @@index([userId, startedAt], map: "idx_learning_sessions_user_date")
   @@index([userId, status], map: "idx_learning_sessions_user_status")
+  @@index([collectionId, startedAt], map: "idx_learning_sessions_collection_date")
   @@map("learning_sessions")
 }
 
@@ -587,18 +683,21 @@ model QuizAttempt {
   status         AttemptStatus @default(IN_PROGRESS)
   topicId        String?       @map("topic_id") @db.Uuid
   deckId         String?       @map("deck_id") @db.Uuid
+  collectionId   String?       @map("collection_id") @db.Uuid
   startedAt      DateTime      @default(now()) @map("started_at") @db.Timestamptz(6)
   completedAt    DateTime?     @map("completed_at") @db.Timestamptz(6)
   totalQuestions Int           @default(0) @map("total_questions") @db.SmallInt
   correctAnswers Int           @default(0) @map("correct_answers") @db.SmallInt
   score          Decimal?      @db.Decimal(5, 2)
 
-  user  User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  topic Topic?            @relation(fields: [topicId], references: [id], onDelete: SetNull)
-  deck  Deck?             @relation(fields: [deckId], references: [id], onDelete: SetNull)
-  items QuizAttemptItem[]
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic      Topic?            @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  deck       Deck?             @relation(fields: [deckId], references: [id], onDelete: SetNull)
+  collection Collection?       @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  items      QuizAttemptItem[]
 
   @@index([userId, startedAt], map: "idx_quiz_attempts_user_date")
+  @@index([collectionId, startedAt], map: "idx_quiz_attempts_collection_date")
   @@map("quiz_attempts")
 }
 
