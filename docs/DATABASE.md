@@ -13,13 +13,11 @@ It is the source of truth for application-level Prisma models. Applied
 migrations remain the source of truth for what physically exists in a given
 database environment.
 
-Important: TECH-05B prepares the Collection domain in `prisma/schema.prisma`
-and a local Prisma migration artifact. The configured Neon database is
-**not migrated yet** until that migration is applied after environment approval.
-
-Do not assume `Collection`, `CollectionVocabulary`, or `UserCollection` already
-exist in Neon simply because they appear in this document or in the repository
-schema.
+Important: TECH-05 is complete. Migration
+`20260829234104_add_collection_domain` has been applied and verified on Neon
+production (`ep-fragrant-mouse-azvpr188`, database `vocaforge`).
+`Collection`, `CollectionVocabulary`, and `UserCollection` are implemented in
+the repository schema and production database.
 
 ## 2. Platform
 
@@ -40,8 +38,7 @@ Never print, copy, document or commit actual secret values.
 
 The current repository schema still contains the pre-v1.1 Deck domain for
 transitional compatibility and now includes the v1.1 Collection domain
-foundation. The configured Neon database may still contain only the already
-applied pre-TECH-05B schema until the prepared migration is explicitly applied.
+foundation.
 
 Important current models include:
 
@@ -70,8 +67,9 @@ Important current models include:
 - progress/gamification/admin models
 
 `Deck` / `DeckVocabulary`, `SessionSource.DECK`, and Deck-scoped quiz/session
-relations remain for compatibility. New Collection-compatible fields and enum
-values are prepared beside them; legacy Deck removal is not part of TECH-05B.
+relations remain for compatibility. Collection-compatible fields and enum
+values now exist beside them; legacy Deck removal remains future, separately
+approved work.
 
 ## 4. Authentication Schema
 
@@ -114,7 +112,8 @@ Topic and CEFR are taxonomy/metadata, not substitutes for Collection.
 
 ## 6. Architecture v1.1 Collection Domain
 
-The approved domain is prepared in the repository schema by TECH-05B:
+The approved domain is implemented in the repository schema and production
+database:
 
 ### Collection
 
@@ -136,8 +135,7 @@ Implemented repository fields include:
 - timestamps
 
 Exact Prisma field/enum names are defined in `prisma/schema.prisma`. The
-prepared migration includes the required source/owner invariant, but remote
-database application remains pending environment approval.
+applied migration includes the required source/owner invariant.
 
 ### CollectionVocabulary
 
@@ -186,11 +184,11 @@ The repository schema now supports both legacy Deck context and Collection conte
 - nullable `collectionId` is added;
 - the Collection relation uses `onDelete: SetNull` so historical sessions remain readable if Collection content is later removed.
 
-The prepared TECH-05B migration backfills `collectionId = deckId` only for legacy sessions whose Deck is migrated to a same-ID Collection. It intentionally preserves the historical `source = DECK` value.
+The TECH-05 migration backfills `collectionId = deckId` only for legacy sessions whose Deck is migrated to a same-ID Collection. It intentionally preserves the historical `source = DECK` value.
 
 A future TODAY session may still have `collectionId = null` when its candidates come from multiple active Collections.
 
-No L-42 candidate-source refactor is included in TECH-05B.
+No L-42 candidate-source refactor is included in TECH-05; that remains future work.
 
 ## 10. Quiz Collection Compatibility
 
@@ -204,7 +202,7 @@ The repository schema now supports both legacy Deck quiz context and Collection 
 
 The prepared migration backfills `collectionId = deckId` where a same-ID migrated Collection exists while keeping historical `quizType = DECK` unchanged.
 
-Collection-specific quiz behavior is not implemented by TECH-05B.
+Collection-specific quiz behavior is not implemented by TECH-05.
 
 ## 11. Deck -> Collection Migration Policy
 
@@ -221,7 +219,7 @@ Current policy:
 - keep historical DECK semantics readable;
 - remove legacy Deck structures only in a later separately approved cleanup migration, if ever.
 
-No destructive Deck removal is approved in TECH-05B.
+No destructive Deck removal is approved by TECH-05.
 
 ## 12. Data Preservation Rules
 
@@ -256,11 +254,13 @@ Relevant current enums include:
 - `CollectionKind`: GENERAL, IELTS, TOEIC, CEFR, TOPIC, CUSTOM
 - `UserCollectionStatus`: SAVED, ACTIVE, COMPLETED
 
-These values are prepared in repository schema/migration code. The configured Neon database does not have the new Collection enum/table changes until the TECH-05B migration is explicitly applied.
+These values are implemented in repository schema/migration code and verified in
+production after TECH-05.
 
-## 14. Migration Safety and Apply Gate
+## 14. Migration Safety and Post-TECH-05 Gate
 
-TECH-05B repository preparation is complete, but remote apply remains a separate gate.
+TECH-05 repository preparation and production apply are complete. Future schema
+changes still require separate review and migration safety checks.
 
 Never:
 
@@ -271,17 +271,18 @@ Never:
 - rewrite Better Auth models from historical ERD;
 - perform destructive enum/table changes without reviewed compatibility.
 
-Before applying `prisma/migrations/20260829234104_add_collection_domain/migration.sql` to Neon:
+Before applying any future migration to Neon:
 
 1. identify the exact target Neon environment/branch and confirm whether it is development, staging, or production;
 2. verify `DATABASE_URL` / `DIRECT_URL` point to the intended project without printing secrets;
 3. run a read-only migration-status/preflight check;
-4. re-check relevant row counts and legacy Deck/session/quiz references if the environment differs from the one inspected during TECH-05A;
+4. re-check relevant row counts and legacy Deck/session/quiz references;
 5. confirm the migration file on disk matches the reviewed Git commit;
 6. apply using the approved Prisma migration workflow only after explicit authorization;
 7. verify Collection tables, constraints, enum values, legacy data preservation, and application build/runtime compatibility after apply.
 
-Until that gate succeeds, documentation and code must continue to distinguish **repository-prepared schema** from **physically applied Neon schema**.
+Reference SQL remains non-executable design material and must not be run
+directly as a migration.
 
 ## 15. Reference Files
 
@@ -308,4 +309,5 @@ For database implementation:
 6. ADRs;
 7. historical/reference ERD/SQL.
 
-If target docs differ from current Prisma, treat that difference as pending migration work rather than pretending the target is already deployed.
+If future target docs differ from current Prisma, treat that difference as
+pending migration work rather than pretending the target is already deployed.

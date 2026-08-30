@@ -123,9 +123,13 @@ The existing Dictionary/manual-add flow remains valid as a secondary feature.
 
 `prisma/schema.prisma` is the authoritative schema that is actually implemented now.
 
-The Collection models described in current docs are **target architecture until TECH-05 migration is reviewed and applied**.
+TECH-05 is complete. The Collection foundation migration
+`20260829234104_add_collection_domain` has been applied and verified on Neon
+production (`ep-fragrant-mouse-azvpr188`, database `vocaforge`). `Collection`,
+`CollectionVocabulary`, and `UserCollection` are implemented runtime models.
 
-Do not assume `Collection`, `CollectionVocabulary`, or `UserCollection` already exist in the database before the migration is implemented.
+Legacy `Deck` / `DeckVocabulary` compatibility remains transitional and must
+not be removed without a separately approved cleanup migration.
 
 Never execute reference SQL files directly as migrations.
 
@@ -195,10 +199,10 @@ After implementation:
 
 ## Current Engineering Milestone
 
-Architecture v1.1 introduces a Collection domain before deeper learning/SRS expansion.
+Architecture v1.1 introduced the Collection domain before deeper learning/SRS expansion.
 
 Current high-level order:
 
-`TECH-05 Collection Domain -> Collection MVP -> Collection-based learning-source refactor -> Learning / SRS -> Quiz -> Progress -> Admin`
+`Collection MVP -> Collection-based learning-source refactor -> Learning / SRS -> Quiz -> Progress -> Admin`
 
 Do not continue building deeper Hint/Skip/Review/SRS features on the old source-selection assumptions when a scheduled task requires Collection-first behavior.

@@ -1,8 +1,8 @@
 # VocaForge Collection Architecture
 
 **Architecture version:** 1.1  
-**Status:** CURRENT TARGET DOMAIN  
-**Updated:** 2026-08-23
+**Status:** CURRENT IMPLEMENTED FOUNDATION
+**Updated:** 2026-08-30
 
 ## 1. Why Collections Exist
 
@@ -114,7 +114,7 @@ Conceptual fields:
 - createdAt
 - updatedAt
 
-Exact Prisma naming is finalized by TECH-05.
+Exact Prisma naming was finalized by TECH-05 in `prisma/schema.prisma`.
 
 ### CollectionVocabulary
 
@@ -254,13 +254,13 @@ Current Prisma still contains `Deck`, `DeckVocabulary`, Deck-scoped LearningSess
 
 Architecture v1.1 treats the old personal Deck concept as functionality to be unified under USER Collections.
 
-TECH-05 must decide whether to:
+TECH-05 chose additive transitional compatibility:
 
-- migrate Deck rows into Collection rows;
-- introduce compatibility fields/stages;
-- preserve historical Deck references while moving new behavior to Collection.
+- Collection models exist beside legacy Deck models;
+- compatible legacy Deck rows may be represented as USER / PRIVATE / CUSTOM Collections by the migration when data exists;
+- historical Deck references remain readable while new behavior moves to Collection.
 
-No destructive Deck deletion is approved without data inspection and migration planning.
+No destructive Deck deletion is approved without a later, separately reviewed cleanup migration.
 
 ## 12. Data Preservation Rules
 
@@ -282,9 +282,9 @@ Collection is content organization; UserVocabulary and event/history tables are 
 - admin/system mutations require server-side authorization;
 - future PUBLIC/UNLISTED behavior must not weaken private-resource boundaries.
 
-## 14. TECH-05 Boundary
+## 14. Post-TECH-05 Boundary
 
-Before implementation, TECH-05 must inspect:
+TECH-05 inspected:
 
 - current Deck/DeckVocabulary data;
 - LearningSession deck references;
@@ -293,12 +293,14 @@ Before implementation, TECH-05 must inspect:
 - current database environment;
 - backward compatibility.
 
-`prisma/schema.prisma` must not be changed merely to mirror this target document without an approved migration plan.
+The Collection foundation migration `20260829234104_add_collection_domain` is
+applied and verified. Future schema changes still require an approved migration
+plan and must preserve the same compatibility/data-safety constraints.
 
 ## 15. Product Roadmap Impact
 
 Architecture v1.1 order:
 
-`Collection Domain -> Explore/Detail/Join -> Official Collection bootstrap -> My/Create/Manage Collection -> Study by Collection -> Refactor Daily Learning -> SRS/Quiz/Progress`
+`Explore/Detail/Join -> Official Collection bootstrap -> My/Create/Manage Collection -> Study by Collection -> Refactor Daily Learning -> SRS/Quiz/Progress`
 
 This document is the authoritative Collection-domain reference unless a later accepted ADR supersedes it.

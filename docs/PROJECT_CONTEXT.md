@@ -2,7 +2,7 @@
 
 **Architecture version:** 1.1  
 **Architecture status:** CURRENT  
-**Updated:** 2026-08-23
+**Updated:** 2026-08-30
 
 ## 1. Product Overview
 
@@ -57,13 +57,16 @@ The same Vocabulary may belong to multiple Collections.
 
 `Collection` is the curated learning-content layer.
 
-Target Collection domain:
+Implemented Collection domain:
 
 - `Collection`
 - `CollectionVocabulary`
 - `UserCollection`
 
-These models are approved target architecture but are **not implemented until TECH-05 migration is completed**.
+TECH-05 is complete. Migration `20260829234104_add_collection_domain` has been
+applied and verified on Neon production (`ep-fragrant-mouse-azvpr188`,
+database `vocaforge`). These models are now part of the runtime Collection
+foundation.
 
 ### UserVocabulary
 
@@ -151,11 +154,13 @@ The runtime schema currently implemented is:
 
 It still contains the older `Deck` / `DeckVocabulary` domain and `DECK` session/quiz source enums.
 
-This is expected until TECH-05 is implemented.
+This is intentional transitional compatibility after TECH-05.
 
 Current Prisma schema and applied migrations remain authoritative for what physically exists in the database today.
 
-Current Collection documentation describes the **approved target architecture**, not already-applied database state.
+Current Collection documentation describes the approved architecture and the
+implemented TECH-05 foundation. Reference SQL remains non-executable design
+reference material.
 
 Never execute reference SQL directly as a migration.
 
@@ -202,23 +207,22 @@ If a historical reference conflicts with v1.1 current docs, v1.1 current docs wi
 
 ## 12. Current Product Roadmap
 
-Recommended order after Architecture v1.1:
+Recommended order after Architecture v1.1 and completed TECH-05:
 
-1. **TECH-05 — Collection Domain + migration readiness/implementation**
-2. Collection MVP:
+1. Collection MVP:
    - Explore Collections
    - Collection Detail
    - Save / Join Collection
    - My Collections
    - Create/manage private learner Collection
    - Study by Collection
-3. Bootstrap initial official/system Collections.
-4. Refactor L-42 candidate source to Collection-first learning.
-5. Continue learning UX, Hint/Skip as appropriate.
-6. Flashcard / SRS Review.
-7. Quiz.
-8. Today Dashboard / Progress.
-9. Admin official Collection management.
-10. Phase 2 community publish/share, gamification and advanced features.
+2. Bootstrap initial official/system Collections.
+3. Refactor L-42 candidate source to Collection-first learning.
+4. Continue learning UX, Hint/Skip as appropriate.
+5. Flashcard / SRS Review.
+6. Quiz.
+7. Today Dashboard / Progress.
+8. Admin official Collection management.
+9. Phase 2 community publish/share, gamification and advanced features.
 
 Do not build deeper features on assumptions from the obsolete Deck/Dictionary-first primary flow when the task depends on Collection semantics.
