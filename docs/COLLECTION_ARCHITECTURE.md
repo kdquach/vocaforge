@@ -155,6 +155,31 @@ Rules:
 - SYSTEM owner is conceptually platform/admin, not a learner-owned resource;
 - shared content should usually be deactivated rather than hard-deleted if historical learner data references it.
 
+### Bootstrap-managed starter Collections
+
+The official starter bootstrap script manages only these predefined SYSTEM
+Collections:
+
+- Technology Essentials
+- Education Essentials
+- Health Essentials
+- Workplace English
+- Environment Essentials
+- Society Essentials
+
+For these six predefined slugs, metadata is owned by the bootstrap definition
+and membership is derived from the configured active SYSTEM Topic source.
+Manual curation of these specific bootstrap-managed sets may be overwritten by
+a future explicitly authorized synchronization.
+
+Destructive membership synchronization for these managed starter Collections
+requires `--apply --allow-membership-deletes`. Plain `--apply` must stop before
+writing if removals are planned.
+
+This contract does not apply to every SYSTEM Collection. Future admin-created
+SYSTEM Collections remain outside the bootstrap script unless they are
+explicitly added to its managed definitions.
+
 ## 6. USER Collections
 
 USER Collections are learner-created.

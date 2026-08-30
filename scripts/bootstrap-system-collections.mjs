@@ -7,7 +7,13 @@ import path from "node:path";
 import pg from "pg";
 
 const { Pool } = pg;
+const POSTGRES_INTEGER_MAX = 2147483647;
+const TEMP_POSITION_SAFETY_MARGIN = 1000;
 
+// These six definitions are bootstrap-managed official Collections. Their
+// metadata and memberships are derived from this file and the configured active
+// SYSTEM Topic source. Future admin-created SYSTEM Collections are outside this
+// script unless explicitly added here.
 export const OFFICIAL_COLLECTION_TEMPLATES = Object.freeze([
   Object.freeze({
     slug: "technology-essentials",
@@ -156,6 +162,7 @@ export function buildSystemCollectionBootstrapPlan({
         reason: "active-topic-missing",
         expected,
         existing,
+        existingMemberships: [],
         membershipInserts: [],
         membershipDeletes: [],
         membershipUpdates: [],
@@ -169,6 +176,7 @@ export function buildSystemCollectionBootstrapPlan({
         reason: "zero-vocabulary",
         expected,
         existing,
+        existingMemberships: [],
         membershipInserts: [],
         membershipDeletes: [],
         membershipUpdates: [],
@@ -185,6 +193,7 @@ export function buildSystemCollectionBootstrapPlan({
         reason: "slug-owned-by-non-system-collection",
         expected,
         existing,
+        existingMemberships: [],
         membershipInserts: [],
         membershipDeletes: [],
         membershipUpdates: [],
@@ -228,6 +237,7 @@ export function buildSystemCollectionBootstrapPlan({
         reason: "invalid-membership-plan",
         expected,
         existing,
+        existingMemberships,
         membershipInserts,
         membershipDeletes,
         membershipUpdates,
@@ -241,6 +251,7 @@ export function buildSystemCollectionBootstrapPlan({
         reason: null,
         expected,
         existing,
+        existingMemberships: [],
         membershipInserts: membership,
         membershipDeletes: [],
         membershipUpdates: [],
@@ -259,6 +270,7 @@ export function buildSystemCollectionBootstrapPlan({
         reason: metadataChanged ? "metadata-or-membership-change" : "membership-change",
         expected,
         existing,
+        existingMemberships,
         membershipInserts,
         membershipDeletes,
         membershipUpdates,
@@ -271,6 +283,7 @@ export function buildSystemCollectionBootstrapPlan({
       reason: null,
       expected,
       existing,
+      existingMemberships,
       membershipInserts: [],
       membershipDeletes: [],
       membershipUpdates: [],
@@ -309,6 +322,183 @@ export function assertNoLearnerSideEffectPlan(plan) {
   for (const item of plan) {
     if (item.expected.source !== "SYSTEM" || item.expected.ownerUserId !== null) {
       throw new Error("Official Collection plan must create only unowned SYSTEM Collections.");
+    }
+  }
+}
+
+export function countPlannedMembershipDeletes(plan) {
+  return plan.reduce((count, item) => count + item.membershipDeletes.length, 0);
+}
+
+export function assertMembershipDeleteScope(plan) {
+  const managedSlugs = new Set(OFFICIAL_COLLECTION_TEMPLATES.map(({ slug }) => slug));
+
+  for (const item of plan) {
+    if (item.membershipDeletes.length === 0) continue;
+
+    if (!managedSlugs.has(item.expected.slug)) {
+      throw new Error("Membership delete plan includes a Collection outside managed bootstrap slugs.");
+    }
+
+    if (!item.existing) {
+      throw new Error("Membership delete plan is missing the existing managed Collection.");
+    }
+
+    if (item.existing.source !== "SYSTEM" || item.existing.ownerUserId !== null) {
+      throw new Error("Membership delete plan can only target unowned SYSTEM Collections.");
+    }
+  }
+}
+
+export function assertSystemCollectionApplyAllowed(
+  plan,
+  { allowMembershipDeletes = false } = {},
+) {
+  assertNoLearnerSideEffectPlan(plan);
+  assertMembershipDeleteScope(plan);
+
+  const membershipDeletes = countPlannedMembershipDeletes(plan);
+  if (membershipDeletes > 0 && !allowMembershipDeletes) {
+    const error = new Error(
+      `Bootstrap apply blocked: ${membershipDeletes} membership deletion(s) planned.`,
+    );
+    error.code = "MEMBERSHIP_DELETES_REQUIRE_CONFIRMATION";
+    error.membershipDeletes = membershipDeletes;
+    throw error;
+  }
+}
+
+function maxPosition(memberships) {
+  return memberships.reduce(
+    (max, item) => Math.max(max, Number.isInteger(item.position) ? item.position : 0),
+    0,
+  );
+}
+
+function assertSafeTemporaryPosition(position) {
+  if (!Number.isInteger(position) || position <= 0 || position > POSTGRES_INTEGER_MAX) {
+    throw new Error("Temporary CollectionVocabulary position is outside PostgreSQL integer range.");
+  }
+}
+
+export function buildMembershipSyncOperations(item) {
+  const existingByVocabularyId = new Map(
+    item.existingMemberships.map((membership) => [
+      membership.vocabularyId,
+      membership,
+    ]),
+  );
+  const temporaryMoveIds = [
+    ...item.membershipDeletes.map((membership) => membership.vocabularyId),
+    ...item.membershipUpdates.map((membership) => membership.vocabularyId),
+  ];
+  const temporaryMoves = temporaryMoveIds
+    .map((vocabularyId) => existingByVocabularyId.get(vocabularyId))
+    .filter(Boolean);
+  const temporaryOperationCount = temporaryMoves.length + item.membershipInserts.length;
+  const tempBase =
+    Math.max(
+      maxPosition(item.existingMemberships),
+      maxPosition(item.expected.membership),
+    ) +
+    item.existingMemberships.length +
+    item.expected.membership.length +
+    TEMP_POSITION_SAFETY_MARGIN;
+
+  if (
+    temporaryOperationCount > 0 &&
+    tempBase + temporaryOperationCount > POSTGRES_INTEGER_MAX
+  ) {
+    throw new Error("CollectionVocabulary temporary positions would exceed PostgreSQL integer range.");
+  }
+
+  const operations = [];
+  let tempOffset = 1;
+
+  for (const membership of temporaryMoves) {
+    const tempPosition = tempBase + tempOffset;
+    assertSafeTemporaryPosition(tempPosition);
+    operations.push({
+      type: "move-existing-to-temp",
+      vocabularyId: membership.vocabularyId,
+      fromPosition: membership.position,
+      position: tempPosition,
+    });
+    tempOffset += 1;
+  }
+
+  for (const membership of item.membershipDeletes) {
+    operations.push({
+      type: "delete-membership",
+      vocabularyId: membership.vocabularyId,
+      position: membership.position,
+    });
+  }
+
+  for (const membership of item.membershipInserts) {
+    const tempPosition = tempBase + tempOffset;
+    assertSafeTemporaryPosition(tempPosition);
+    operations.push({
+      type: "insert-membership-at-temp",
+      vocabularyId: membership.vocabularyId,
+      finalPosition: membership.position,
+      position: tempPosition,
+    });
+    tempOffset += 1;
+  }
+
+  for (const membership of item.expected.membership) {
+    operations.push({
+      type: "assign-final-position",
+      vocabularyId: membership.vocabularyId,
+      position: membership.position,
+    });
+  }
+
+  return operations;
+}
+
+export async function applyMembershipSyncOperations(client, collectionId, operations) {
+  for (const operation of operations) {
+    if (operation.type === "move-existing-to-temp") {
+      await client.query(
+        `UPDATE collection_vocabularies
+            SET position = $3
+          WHERE collection_id = $1::uuid AND vocabulary_id = $2::uuid`,
+        [collectionId, operation.vocabularyId, operation.position],
+      );
+    }
+  }
+
+  for (const operation of operations) {
+    if (operation.type === "delete-membership") {
+      await client.query(
+        `DELETE FROM collection_vocabularies
+          WHERE collection_id = $1::uuid AND vocabulary_id = $2::uuid`,
+        [collectionId, operation.vocabularyId],
+      );
+    }
+  }
+
+  for (const operation of operations) {
+    if (operation.type === "insert-membership-at-temp") {
+      await client.query(
+        `INSERT INTO collection_vocabularies
+           (collection_id, vocabulary_id, position, added_at)
+         VALUES ($1::uuid, $2::uuid, $3, NOW())`,
+        [collectionId, operation.vocabularyId, operation.position],
+      );
+    }
+  }
+
+  for (const operation of operations) {
+    if (operation.type === "assign-final-position") {
+      await client.query(
+        `UPDATE collection_vocabularies
+            SET position = $3
+          WHERE collection_id = $1::uuid AND vocabulary_id = $2::uuid`,
+        [collectionId, operation.vocabularyId, operation.position],
+      );
     }
   }
 }
@@ -398,7 +588,14 @@ export async function runSystemCollectionDryRun(client) {
   }
 }
 
-export async function applySystemCollectionPlan(client) {
+export async function applySystemCollectionPlan(
+  client,
+  { allowMembershipDeletes = false } = {},
+) {
+  const preflightState = await readDatabaseState(client);
+  const preflightPlan = buildSystemCollectionBootstrapPlan(preflightState);
+  assertSystemCollectionApplyAllowed(preflightPlan, { allowMembershipDeletes });
+
   await client.query("BEGIN");
   try {
     await client.query(
@@ -406,7 +603,7 @@ export async function applySystemCollectionPlan(client) {
     );
     const state = await readDatabaseState(client);
     const plan = buildSystemCollectionBootstrapPlan(state);
-    assertNoLearnerSideEffectPlan(plan);
+    assertSystemCollectionApplyAllowed(plan, { allowMembershipDeletes });
     const conflicts = plan.filter((item) => item.action === "conflict");
     if (conflicts.length > 0) {
       throw new Error("System Collection bootstrap stopped because conflicts require manual review.");
@@ -457,33 +654,11 @@ export async function applySystemCollectionPlan(client) {
         );
       }
 
-      for (const membership of item.membershipDeletes) {
-        await client.query(
-          `DELETE FROM collection_vocabularies
-            WHERE collection_id = $1::uuid AND vocabulary_id = $2::uuid`,
-          [collectionId, membership.vocabularyId],
-        );
-      }
-
-      for (const membership of item.membershipUpdates) {
-        await client.query(
-          `UPDATE collection_vocabularies
-              SET position = $3
-            WHERE collection_id = $1::uuid AND vocabulary_id = $2::uuid`,
-          [collectionId, membership.vocabularyId, membership.position],
-        );
-      }
-
-      for (const membership of item.membershipInserts) {
-        await client.query(
-          `INSERT INTO collection_vocabularies
-             (collection_id, vocabulary_id, position, added_at)
-           VALUES ($1::uuid, $2::uuid, $3, NOW())
-           ON CONFLICT (collection_id, vocabulary_id)
-           DO UPDATE SET position = EXCLUDED.position`,
-          [collectionId, membership.vocabularyId, membership.position],
-        );
-      }
+      await applyMembershipSyncOperations(
+        client,
+        collectionId,
+        buildMembershipSyncOperations(item),
+      );
     }
 
     const finalState = await readDatabaseState(client);
@@ -536,14 +711,24 @@ function printPlan(plan, mode) {
   if (summary.problems > 0) {
     console.log(`${summary.problems} membership planning problem(s) require review.`);
   }
+  if (summary.membershipDeletes > 0) {
+    console.log(
+      "Membership removals require --apply --allow-membership-deletes before destructive synchronization.",
+    );
+  }
 }
 
 async function main() {
   const args = process.argv.slice(2);
-  const unknownArgs = args.filter((arg) => arg !== "--apply");
+  const unknownArgs = args.filter(
+    (arg) => arg !== "--apply" && arg !== "--allow-membership-deletes",
+  );
 
   if (unknownArgs.length > 0) {
-    console.error("Usage: node scripts/bootstrap-system-collections.mjs [--apply]");
+    console.error(
+      "Usage: node scripts/bootstrap-system-collections.mjs [--apply] [--allow-membership-deletes]",
+    );
+    console.error("Optional destructive sync flag: --allow-membership-deletes");
     process.exitCode = 1;
     return;
   }
@@ -574,8 +759,19 @@ async function main() {
       process.exitCode = 1;
       return;
     }
+    if (summary.membershipDeletes > 0 && !args.includes("--allow-membership-deletes")) {
+      console.error("Bootstrap apply blocked:");
+      console.error(`${summary.membershipDeletes} membership deletion(s) planned.`);
+      console.error("Review dry-run output and rerun with");
+      console.error("--apply --allow-membership-deletes");
+      console.error("only if destructive synchronization is intended.");
+      process.exitCode = 1;
+      return;
+    }
 
-    const applied = await applySystemCollectionPlan(client);
+    const applied = await applySystemCollectionPlan(client, {
+      allowMembershipDeletes: args.includes("--allow-membership-deletes"),
+    });
     printPlan(applied.finalPlan, "apply result");
     console.log("System Collection bootstrap completed atomically.");
   } catch {

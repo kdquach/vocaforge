@@ -373,10 +373,10 @@ function CollectionMembershipPanel({
 function MetricCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-[var(--radius-lg)] border border-border bg-surface-subtle p-4">
-      <dt className="text-sm font-semibold text-foreground-muted">{label}</dt>
-      <dd className="mt-2 font-heading text-2xl font-bold text-foreground">
+      <p className="text-sm font-semibold text-foreground-muted">{label}</p>
+      <p className="mt-2 font-heading text-2xl font-bold text-foreground">
         {value}
-      </dd>
+      </p>
     </div>
   );
 }
